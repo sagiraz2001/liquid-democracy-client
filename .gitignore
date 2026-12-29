@@ -1,9 +1,25 @@
+# Dependencies, Build & Logs
 node_modules/
 dist/
-.env
-.env.*
-*.local
 *.log
+
+# IDE & OS
 .idea/
 .vscode/
 .DS_Store
+
+# Local secrets & environment variables
+.env
+.env.*
+!.env.example
+*.local
+
+# Local Claude Code & MCP configs
+.mcp.json
+.mcp.json.*
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Playwright test artifacts (for upcoming UI QA)
+playwright-report/
+test-results/
