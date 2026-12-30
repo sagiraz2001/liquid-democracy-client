@@ -1,0 +1,41 @@
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { MotionGlobalConfig } from 'framer-motion'
+import { toast } from 'sonner'
+import { afterEach, beforeEach, vi } from 'vitest'
+
+MotionGlobalConfig.skipAnimations = true
+
+// Browser features that Radix and Sonner use and jsdom does not have.
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+window.matchMedia = (query) => ({
+  matches: false,
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+})
+Element.prototype.scrollIntoView = () => {}
+Element.prototype.hasPointerCapture = () => false
+Element.prototype.setPointerCapture = () => {}
+Element.prototype.releasePointerCapture = () => {}
+
+beforeEach(() => {
+  // Vitest also reads .env.local, so tests must not depend on a developer's real key.
+  vi.stubEnv('VITE_RECAPTCHA_SITE_KEY', '')
+  vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8080')
+})
+
+afterEach(() => {
+  toast.dismiss() // Sonner keeps toasts in module state, so they would leak into the next test.
+  cleanup()
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+  localStorage.clear()
+  sessionStorage.clear()
+})
