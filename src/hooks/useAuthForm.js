@@ -1,0 +1,65 @@
+import { useRef, useState } from 'react'
+import { getFirstInvalidField } from '../utils/authValidation.js'
+
+/**
+ * Shared behaviour of the login and register forms.
+ * `validate(values)` returns one message per field ('' = valid). `submit(values)` sends the
+ * request, and may throw an ApiError whose message is shown above the button.
+ */
+export function useAuthForm({ initialValues, validate, submit }) {
+  const [values, setValues] = useState(initialValues)
+  const [touched, setTouched] = useState({})
+  const [serverError, setServerError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitLock = useRef(false) // Blocks a second click before React re-renders the button.
+
+  // Computed on every render, so confirmPassword is checked again when password changes.
+  const errors = validate(values)
+
+  function changeValues(changes) {
+    setValues((current) => ({ ...current, ...changes }))
+    setServerError('')
+  }
+
+  function setFieldTouched(name, isTouched = true) {
+    setTouched((current) => ({ ...current, [name]: isTouched }))
+  }
+
+  /** Props for <Input>. Errors and the valid mark appear only after the field was left once. */
+  function getFieldProps(name) {
+    return {
+      name,
+      value: values[name],
+      onChange: (event) => changeValues({ [name]: event.target.value }),
+      onBlur: () => setFieldTouched(name),
+      error: touched[name] ? errors[name] : '',
+      isValid: Boolean(touched[name] && values[name] && !errors[name]),
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (submitLock.current) return
+
+    const invalidField = getFirstInvalidField(errors)
+    if (invalidField) {
+      setTouched(Object.fromEntries(Object.keys(errors).map((name) => [name, true])))
+      event.currentTarget.elements[invalidField].focus()
+      return
+    }
+
+    submitLock.current = true
+    setIsSubmitting(true)
+    setServerError('')
+    try {
+      await submit(values)
+    } catch (error) {
+      setServerError(error.message)
+    } finally {
+      submitLock.current = false
+      setIsSubmitting(false)
+    }
+  }
+
+  return { values, changeValues, setFieldTouched, getFieldProps, handleSubmit, serverError, isSubmitting }
+}

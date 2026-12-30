@@ -1,53 +1,70 @@
-import { useState } from 'react'
-import axios from 'axios'
-import Login from './Login.jsx'
-import Dashboard from './Dashboard.jsx'
+import { Provider as TooltipProvider } from '@radix-ui/react-tooltip'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Toaster } from 'sonner'
+import AppShell from './components/layout/AppShell.jsx'
+import AuthLayout from './components/layout/AuthLayout.jsx'
+import GuestOnlyRoute from './components/routing/GuestOnlyRoute.jsx'
+import ProtectedRoute from './components/routing/ProtectedRoute.jsx'
+import LoadingScreen from './components/ui/LoadingScreen.jsx'
+import { PageTransition } from './components/ui/MotionPrimitives.jsx'
+import { AuthProvider, useAuth } from './context/AuthContext.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
 
-const server = axios.create({ baseURL: 'http://localhost:8080', timeout: 5000 })
+const AUTH_PATHS = ['/login', '/register']
 
-export default function App() {
-  const [showDashboard, setShowDashboard] = useState(false)
-  const [team, setTeam] = useState(null)
-  const [loading, setLoading] = useState(false)
+function AppRoutes() {
+  const { isInitializing, initError, refreshUser } = useAuth()
+  const location = useLocation()
 
-  async function loadTeam() {
-    setLoading(true)
-    try {
-      const info = await server.get('/get-system-info')
-      const members = await server.get('/get-team-members')
-      if (info.data.success && members.data.success) {
-        setTeam({ name: info.data.teamName, members: members.data.teamMembers })
-      } else {
-        setTeam(null)
-      }
-    } catch {
-      setTeam(null)
-    } finally {
-      setLoading(false)
-    }
+  // Wait for /auth/me before choosing a route, so a refresh never flashes the login page.
+  if (isInitializing || initError) {
+    return <LoadingScreen error={initError} onRetry={refreshUser} />
   }
 
-  function togglePage() {
-    if (!showDashboard && !loading) {
-      loadTeam()
-    }
-    setShowDashboard(!showDashboard)
-  }
-
+  // Login and register share one key: AuthLayout stays mounted and animates only the form.
+  const transitionKey = AUTH_PATHS.includes(location.pathname) ? 'auth' : location.pathname
   return (
-    <main>
-      <header>
-        <img src="/ballot.svg" alt="" width="38" height="38" />
-        דמוקרטיה נזילה
-      </header>
+    <AppShell>
+      <AnimatePresence mode="wait">
+        <PageTransition key={transitionKey}>
+          <Routes location={location}>
+            <Route element={<GuestOnlyRoute />}>
+              <Route element={<AuthLayout />}>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+              </Route>
+            </Route>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<DashboardPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </PageTransition>
+      </AnimatePresence>
+    </AppShell>
+  )
+}
 
-      {showDashboard
-        ? <Dashboard team={team} loading={loading} onRetry={loadTeam} />
-        : <Login />}
-
-      <button type="button" onClick={togglePage}>
-        {showDashboard ? 'חזרה למסך ההתחברות' : 'מעבר ללוח הבקרה'}
-      </button>
-    </main>
+/** main.jsx adds BrowserRouter; tests use MemoryRouter instead. */
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider delayDuration={250}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </TooltipProvider>
+      <Toaster
+        dir="rtl"
+        position="top-center"
+        toastOptions={{
+          className: 'glass',
+          style: { background: 'rgb(255 255 255 / 0.9)', color: 'var(--color-ink)', borderRadius: '16px', fontFamily: 'var(--font-sans)', fontSize: '15px' },
+        }}
+      />
+    </MotionConfig>
   )
 }
