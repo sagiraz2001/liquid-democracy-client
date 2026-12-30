@@ -7,14 +7,13 @@ export const springs = {
   glide: { type: 'spring', visualDuration: 0.28, bounce: 0.1 },
 }
 
-/** Use inside <AnimatePresence mode="wait"> with a unique `key`. */
-export function PageTransition({ children, className }) {
+/** Fades a page in. Give it a unique `key` per page. `instant` skips the entrance. */
+export function PageTransition({ children, className, instant = false }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 10 }}
+      initial={instant ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0, transition: springs.glide }}
-      exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
     >
       {children}
     </motion.div>
@@ -35,7 +34,10 @@ export function FormTransition({ children }) {
   )
 }
 
-/** Opens and closes conditional content. Not a spring: a bouncing height would shake the form. */
+/**
+ * Opens and closes a whole extra field after the user asked for it. This is the only animated
+ * height in the app; messages use the reserved space of FieldMessage instead.
+ */
 export function SmoothCollapse({ open, children }) {
   return (
     <AnimatePresence initial={false}>

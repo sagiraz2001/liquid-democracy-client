@@ -23,7 +23,7 @@ export default function Modal({
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-50 bg-cockpit/30 backdrop-blur-md"
+                className="fixed inset-0 z-50 bg-cockpit/55"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}

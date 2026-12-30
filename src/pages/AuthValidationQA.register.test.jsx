@@ -17,6 +17,7 @@ const PASSWORD_NO_UPPERCASE = 'חסרה בסיסמה אות גדולה באנג�
 const PASSWORD_NO_SPECIAL = 'חסר בסיסמה סימן מיוחד, לדוגמה ! או @.'
 const PASSWORD_NO_BOTH = 'חסרים בסיסמה אות גדולה באנגלית (A-Z) וסימן מיוחד.'
 const CONFIRM_REQUIRED = 'נא להזין את הסיסמה פעם נוספת.'
+const CONFIRM_MATCH = 'הסיסמאות תואמות'
 const CONFIRM_MISMATCH = 'הסיסמאות אינן זהות.'
 const CUSTOM_REQUIRED = 'נא לציין את שם המחלקה, או לבחור אפשרות אחרת ברשימה.'
 const CUSTOM_SHORT = 'שם המחלקה צריך להכיל לפחות 2 תווים.'
@@ -63,7 +64,7 @@ const INVALID = {
 }
 const FIELDS = Object.keys(INVALID) // In screen order.
 const LABELS = {
-  fullName: 'שם מלא', email: 'אימייל', customDepartment: 'ציין את שם המחלקה', password: 'סיסמה', confirmPassword: 'אימות סיסמה',
+  fullName: 'שם מלא', email: 'אימייל', customDepartment: 'ציינו את שם המחלקה', password: 'סיסמה', confirmPassword: 'אימות סיסמה',
 }
 
 const field = (name) => screen.getByLabelText(LABELS[name])
@@ -101,7 +102,7 @@ async function expectBlocked(server, expected) {
     const input = screen.queryByLabelText(LABELS[name])
     if (!input) continue // The free text exists only when "אחר" is selected.
     expect(input, name).toHaveAttribute('aria-invalid', String(name in expected))
-    const message = expected[name] ?? ''
+    const message = expected[name] ?? (name === 'confirmPassword' ? CONFIRM_MATCH : '')
     if (name === 'password') {
       // The description is the error, if there is one, followed by the checklist.
       expect(input, name).toHaveAccessibleDescription(expect.stringMatching(message ? /^(?!8\+)/ : /^8\+/))
@@ -187,7 +188,8 @@ describe('live feedback', () => {
     expect(markIn(field('confirmPassword').parentElement)).toBeInTheDocument()
 
     setValue('password', 'AirFlow@2027')
-    expect(field('confirmPassword')).toHaveAccessibleDescription(CONFIRM_MISMATCH)
+    // The green message fades out before the error takes its place.
+    await waitFor(() => expect(field('confirmPassword')).toHaveAccessibleDescription(CONFIRM_MISMATCH))
     await expectBlocked(server, { confirmPassword: CONFIRM_MISMATCH })
 
     setValue('password', 'AirFlow@2026')
@@ -200,6 +202,7 @@ describe('live feedback', () => {
     fireEvent.blur(field('password'))
     fireEvent.blur(field('confirmPassword'))
     setValue('password', 'airflow@2026')
+    await waitFor(() => expect(field('confirmPassword')).toHaveAccessibleDescription(CONFIRM_MISMATCH))
     await expectBlocked(server, { password: PASSWORD_NO_UPPERCASE, confirmPassword: CONFIRM_MISMATCH })
   })
 

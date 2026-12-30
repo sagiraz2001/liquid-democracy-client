@@ -8,7 +8,7 @@
   --color-canvas: #f2f4f7;
   --color-porcelain: #ffffff;
   --color-hairline: #d8e0ea;
-  --color-field: #8795a8;
+  --color-field: #64748b;
   --color-cockpit: #071324;
   --color-cockpit-soft: #0d213b;
   --color-ink: #091a32;
@@ -57,6 +57,14 @@
   }
 }
 
+/* Short windows, where the register form needs scrolling: keep the scrollbar's place on the login
+   page too, so that switching between the forms does not move the columns. */
+@media (min-width: 64rem) and (max-height: 920px) {
+  html:has([data-auth-layout]) {
+    scrollbar-gutter: stable;
+  }
+}
+
 /* Liquid Glass: only for elevated overlays, never behind long text. */
 @utility glass {
   background-color: rgb(255 255 255 / 0.75);
@@ -70,7 +78,13 @@
 }
 
 /* Laptops with little height: the auth panel tightens its text to leave room for the diagram. */
-@custom-variant short (@media (max-height: 800px));
+@custom-variant short (@media (max-height: 840px));
+/* Two password fields side by side. Not at 64-80rem, where the dark panel leaves the form too narrow. */
+@custom-variant paired {
+  @media (min-width: 40rem) and (max-width: 63.99rem), (min-width: 80rem) {
+    @slot;
+  }
+}
 
 @utility glass-dark {
   background-color: rgb(9 26 50 / 0.78);
@@ -96,7 +110,7 @@
   pointer-events: none;
 }
 
-.group:hover > .glass-sheen {
+.group:hover .glass-sheen {
   transform: translateX(100%);
   transition: transform 0.6s ease-out;
 }

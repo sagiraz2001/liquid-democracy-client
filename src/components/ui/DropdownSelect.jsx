@@ -3,11 +3,12 @@ import * as Popover from '@radix-ui/react-popover'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
+import FieldMark from './FieldMark.jsx'
 import { springs } from './MotionPrimitives.jsx'
-import ValidMark from './ValidMark.jsx'
 
 /**
  * Accessible replacement for the native select element. `options` is a list of strings.
+ * `hint` is a short explanation beside the label.
  * Focus stays on the list, and `activeIndex` marks the option the keyboard is on.
  */
 export default function DropdownSelect({
@@ -56,18 +57,19 @@ export default function DropdownSelect({
 
   return (
     <div className={className}>
-      <span id={`${id}-label`} className="mb-1.5 flex items-baseline justify-between text-sm font-medium">
-        {label}
-        {hint && <span className="font-normal text-ink-muted">{hint}</span>}
-      </span>
+      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+        <span id={`${id}-label`} className="font-medium">{label}</span>
+        {hint && <span id={`${id}-hint`} className="text-xs text-ink-muted">{hint}</span>}
+      </div>
       <Popover.Root open={isOpen} onOpenChange={handleOpenChange}>
         <Popover.Trigger
           aria-haspopup="listbox"
           aria-labelledby={`${id}-label ${id}-value`}
+          aria-describedby={hint ? `${id}-hint` : undefined}
           onKeyDown={handleTriggerKeyDown}
           className={cn(
-            'flex h-12 w-full items-center gap-3 rounded-xl border border-field bg-porcelain px-3.5 text-start',
-            'transition-[border-color,box-shadow] duration-200 hover:border-ink/70 focus-visible:outline-none',
+            'flex h-12 w-full short:h-11 items-center gap-3 rounded-xl border border-field bg-porcelain px-3.5 text-start',
+            'transition-[border-color] duration-200 hover:border-ink/70 focus-visible:outline-none',
             'focus-visible:border-sky focus-visible:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
             'data-[state=open]:border-sky data-[state=open]:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
           )}
@@ -76,7 +78,7 @@ export default function DropdownSelect({
           <span id={`${id}-value`} className={cn('flex-1 truncate', !value && 'text-ink-muted')}>
             {value || placeholder}
           </span>
-          <ValidMark show={isValid} />
+          <FieldMark status={isValid && 'valid'} />
           <motion.span aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={springs.panel}>
             <ChevronDown className="size-4.5 text-ink-muted" />
           </motion.span>
@@ -117,23 +119,19 @@ export default function DropdownSelect({
                       aria-selected={option === value}
                       onPointerMove={() => setActiveIndex(index)}
                       onClick={() => choose(option)}
-                      className="relative flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2"
-                    >
-                      {index === activeIndex && (
-                        <motion.span
-                          layoutId={`${id}-active`}
-                          transition={springs.press}
-                          className="absolute inset-0 rounded-xl bg-sky/12"
-                        />
+                      className={cn(
+                        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 transition-colors duration-100',
+                        index === activeIndex && 'bg-sky/12',
                       )}
-                      <span className={cn('relative', option === value && 'font-semibold')}>{option}</span>
+                    >
+                      <span className={cn(option === value && 'font-semibold')}>{option}</span>
                       {option === value && (
                         <motion.span
                           aria-hidden="true"
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
                           transition={springs.panel}
-                          className="relative text-sky-ink"
+                          className="text-sky-ink"
                         >
                           <Check className="size-4.5" />
                         </motion.span>

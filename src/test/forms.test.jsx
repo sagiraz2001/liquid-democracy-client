@@ -85,10 +85,10 @@ describe('register form', () => {
     const server = mockServer()
     const { user } = renderApp('/register')
     const submit = await fillRegister(user)
-    expect(screen.queryByLabelText(/ציין את שם המחלקה/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/ציינו את שם המחלקה/)).not.toBeInTheDocument()
 
     await chooseDepartment(user, 'אחר')
-    await user.type(await screen.findByLabelText(/ציין את שם המחלקה/), '  מטבח מטוסים  ')
+    await user.type(await screen.findByLabelText(/ציינו את שם המחלקה/), '  מטבח מטוסים  ')
     await user.click(submit)
     await screen.findByRole('heading', { name: /שלום/ })
     expect(bodyOf(callsTo(server, '/auth/register')[0])).toEqual({

@@ -43,7 +43,7 @@ export default function DashboardPage() {
             שלום, <bdi>{user?.fullName}</bdi>
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-white/75">
-            החשבון שלך מוכן. כאן יופיעו ההצעות של הקהילה כשייפתחו להצבעה.
+            החשבון שלכם מוכן. כאן יופיעו ההצעות של הקהילה כשייפתחו להצבעה.
           </p>
         </div>
       </div>
@@ -56,8 +56,8 @@ export default function DashboardPage() {
         ) : !team ? (
           <div role="status" className="grid gap-6 md:grid-cols-[2fr_3fr]">
             <span className="sr-only">טוענים את פרטי הצוות…</span>
-            <div className="h-44 animate-pulse rounded-2xl border border-hairline bg-porcelain" />
-            <div className="h-44 animate-pulse rounded-2xl border border-hairline bg-porcelain" />
+            <div className="h-44 animate-pulse motion-reduce:animate-none rounded-2xl border border-hairline bg-porcelain" />
+            <div className="h-44 animate-pulse motion-reduce:animate-none rounded-2xl border border-hairline bg-porcelain" />
           </div>
         ) : (
           <StaggerContainer className="grid gap-6 md:grid-cols-[2fr_3fr]">

@@ -61,7 +61,7 @@ export function AuthProvider({ children }) {
       }
     }
     setUser(null)
-    toast.success('התנתקת מהמערכת.')
+    toast.success('התנתקתם מהמערכת.')
   }
 
   const value = { user, isInitializing, initError, login, register, logout, refreshUser }

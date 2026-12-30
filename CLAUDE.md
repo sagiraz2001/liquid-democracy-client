@@ -16,10 +16,10 @@ A feature branch is **not done** until this file matches the code.
 
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation, test suite (305 tests in 7 files) |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation, test suite (449 tests in 8 files, including the QA journeys in `src/test/e2e/`) |
 | Next | Phase 2: proposals and voting. Build only what the contract marks `[IMPLEMENTED]` |
 | Routes | `/login`, `/register` (guests only); `/` dashboard (protected); any other path redirects to `/` |
-| UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `DropdownSelect`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `Tooltip`, `ValidMark`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
+| UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `DropdownSelect`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
 | Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useAuthForm()` from `src/hooks/useAuthForm.js` (values, touched fields, errors, submit lock) |
 
 ## 1. Source of Truth & Sync
@@ -46,6 +46,7 @@ Node.js 22.12+. The server must be running on `http://localhost:8080`.
 npm ci           # install
 npm run dev      # http://localhost:5173 (the only origin the server's CORS allows)
 npm test         # Vitest, one run; must pass before a feature is done
+npm run test:e2e # only the QA journeys (also part of npm test)
 npm run build    # must pass before a feature is done
 ```
 
@@ -150,13 +151,15 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 
 - The base accents are for shapes and icons. For small text use the `-ink` shades (`sky-ink`, `amber-ink`, `emerald-ink`, `crimson-ink`), which pass AA.
 
-**Liquid Glass:** only on elevated overlays: top bar, modals, dropdowns, tooltips, toasts, the tab pill and cards on the Flight Deck. Never on ordinary cards or behind long text. Do not nest one glass element inside another's DOM: `backdrop-filter` would not see the page.
+**Liquid Glass:** only on elevated overlays: top bar, modals, dropdowns, tooltips, and toasts. The cards on the Flight Deck and the modal backdrop only look like glass (plain translucent color, no blur), because they animate. Never on ordinary cards or behind long text. Do not nest one glass element inside another's DOM: `backdrop-filter` would not see the page.
 
 **UI kit:** use `src/components/ui/` for every screen: `Button`, `Input`, `DropdownSelect`, `Modal`, `Tooltip`, `Card`, `Badge`, `Alert`, `LoadingScreen`. Extend a component instead of making a second version. Toasts use `toast` from `sonner`.
 
-**Form feedback:** a field shows its error or green mark only after its first blur, then follows every change; submit checks all fields and focuses the first invalid one. Use `SubmitButton` in forms, so that pressing it does not blur the field and move the button.
+**Auth screens:** no inner scrollbars. When a window is too short, the whole page scrolls and the dark panel stays in place. Keep `/register` fitting a 768px-high window without errors.
 
-**Motion:** use the `springs` presets (`press`, `panel`, `glide`; 180–280ms) and `PageTransition`, `SmoothCollapse`, `StaggerContainer` / `StaggerItem` from `MotionPrimitives.jsx`. Motion shows what changed. `MotionConfig reducedMotion="user"` covers framer-motion; CSS animations need their own `prefers-reduced-motion` rule. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
+**Form feedback:** a field shows its error (red border, icon and text) or green mark only after its first blur, then follows every change; submit checks all fields and focuses the first invalid one. Use `SubmitButton` in forms, so that pressing it does not blur the field and move the button.
+
+**Motion:** use the `springs` presets (`press`, `panel`, `glide`; 180–280ms) and `PageTransition`, `SmoothCollapse`, `StaggerContainer` / `StaggerItem` from `MotionPrimitives.jsx`. Motion shows what changed. Animate `transform` and `opacity`, not sizes, shadows or blur; the one exception is `SmoothCollapse`, only for a whole extra field. Field messages use the always-reserved line of `FieldMessage`, and server errors go below the button (`FormError`), so typing and submitting never move the form. Pages only fade in, because the route guards empty the old page at once. A hover target must not move itself: move an inner element. `MotionConfig reducedMotion="user"` covers framer-motion; CSS animations need their own `prefers-reduced-motion` rule. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
 
 - Give For, Against and Uncounted one distinct semantic color each, used identically everywhere. Always pair color with a text label.
 - Text contrast meets WCAG AA (4.5:1).

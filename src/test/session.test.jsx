@@ -93,7 +93,7 @@ describe('logout', () => {
     const { user } = renderApp('/')
     await user.click(await screen.findByRole('button', { name: 'התנתקות' }))
     expect(await screen.findByRole('heading', { name: 'כניסה למערכת' })).toBeInTheDocument()
-    expect(await screen.findByText('התנתקת מהמערכת.')).toBeInTheDocument()
+    expect(await screen.findByText('התנתקתם מהמערכת.')).toBeInTheDocument()
   })
 
   it('does not claim success when the server could not revoke the session', async () => {

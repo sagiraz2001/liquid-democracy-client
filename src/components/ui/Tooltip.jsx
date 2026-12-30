@@ -8,7 +8,15 @@ export default function Tooltip({ content, children }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <RadixTooltip.Root open={isOpen} onOpenChange={setIsOpen}>
-      <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
+      <RadixTooltip.Trigger
+        asChild
+        // Only keyboard focus opens it, not the focus a closing modal gives back after a click.
+        onFocus={(event) => {
+          if (!event.target.matches(':focus-visible')) event.preventDefault()
+        }}
+      >
+        {children}
+      </RadixTooltip.Trigger>
       <AnimatePresence>
         {isOpen && (
           <RadixTooltip.Portal forceMount>

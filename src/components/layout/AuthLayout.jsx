@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { NavLink, useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BRAND_NAME } from '../../constants/brand.js'
+import { BRAND_NAME, BRAND_SUBTITLE } from '../../constants/brand.js'
 import AirFlowEmblem from '../brand/AirFlowEmblem.jsx'
 import FlightDeckPanel from '../brand/FlightDeckPanel.jsx'
 import RecaptchaNotice from '../RecaptchaNotice.jsx'
@@ -16,8 +16,7 @@ const TABS = [
 
 /**
  * Stays mounted while switching between login and register; only the form changes.
- * On desktop the form column scrolls by itself: a taller form never adds a page scrollbar,
- * which would shift both columns.
+ * When the form is taller than the window the page scrolls, and the dark panel stays in place.
  */
 export default function AuthLayout() {
   const outlet = useOutlet()
@@ -26,25 +25,25 @@ export default function AuthLayout() {
   useEffect(preloadRecaptcha, [])
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(29rem,5fr)_7fr]">
-      <div className="order-2 flex flex-col px-5 py-8 [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin] sm:px-10 lg:order-1 lg:h-dvh lg:min-h-160 lg:overflow-y-auto lg:px-14 lg:py-7">
+    <div data-auth-layout className="grid min-h-dvh lg:grid-cols-[minmax(29rem,5fr)_7fr]">
+      <div className="order-2 flex flex-col px-5 py-8 sm:px-10 lg:order-1 lg:px-14 lg:pt-6 lg:pb-3 lg:short:pt-4">
         <div className="mx-auto hidden w-full flex-col items-center justify-center text-center lg:flex">
           <div className="flex items-center justify-center gap-3">
-            <AirFlowEmblem className="size-13" />
+            <AirFlowEmblem className="size-13 short:size-11" />
             <span className="text-2xl font-semibold tracking-tight" dir="ltr">{BRAND_NAME}</span>
           </div>
-          <p className="mt-1.5 text-sm font-medium text-ink-muted">הצבעות קהילה · <bdi>AirFlow</bdi></p>
+          <p className="mt-1.5 text-sm font-medium text-ink-muted short:mt-1">{BRAND_SUBTITLE}</p>
         </div>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:pt-6">
-          <nav aria-label="כניסה למערכת" className="relative mb-7 grid grid-cols-2 rounded-2xl border border-hairline bg-ink/6 p-1">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:pt-5 lg:short:pt-3">
+          <nav aria-label="כניסה למערכת" className="relative mb-6 grid short:mb-4 grid-cols-2 rounded-2xl border border-hairline bg-ink/6 p-1">
             {/* One pill that slides by its own width, with no layout measuring */}
             <motion.span
               aria-hidden="true"
               initial={false}
               animate={{ x: pathname === '/register' ? '-100%' : '0%' }}
               transition={springs.glide}
-              className="glass absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-xl shadow-[inset_0_1px_0_#fff,0_1px_4px_rgb(9_26_50/0.16)]"
+              className="absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-xl border border-white bg-white/80 shadow-[0_1px_4px_rgb(9_26_50/0.16)]"
             />
             {TABS.map((tab) => (
               <NavLink
