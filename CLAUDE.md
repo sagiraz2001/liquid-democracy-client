@@ -1,6 +1,26 @@
 # CLAUDE.md — Client Agent Rules
 
-Liquid Democracy web client (`liquid-democracy-client`) for **AirFlow**, a fictional airline employee community. Web Programming course project.
+**AirFlow Relay** is the web client (`liquid-democracy-client`) of our liquid democracy project, for the employees of the fictional airline AirFlow. Web Programming course project.
+
+## Team Agent Sync Rule (mandatory)
+
+Applies to **every** agent working in this repo, Sagi's and Noa's alike. This file is how the agents stay in sync after `git pull`.
+
+1. **Before coding:** read this whole file. When touching API calls, also read `../liquid-democracy-server/docs/api-contract.md`.
+2. **Before finishing any feature branch:** update this file in the same branch, so it is merged together with the code:
+   - the status table below: completed phases, routes, UI components and hooks
+   - the code map (section 4), and any rule or library that changed
+3. List only what exists in the code. Correct or remove outdated lines instead of adding contradicting ones.
+
+A feature branch is **not done** until this file matches the code.
+
+| Current status | |
+| --- | --- |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation, test suite (305 tests in 7 files) |
+| Next | Phase 2: proposals and voting. Build only what the contract marks `[IMPLEMENTED]` |
+| Routes | `/login`, `/register` (guests only); `/` dashboard (protected); any other path redirects to `/` |
+| UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `DropdownSelect`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `Tooltip`, `ValidMark`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
+| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useAuthForm()` from `src/hooks/useAuthForm.js` (values, touched fields, errors, submit lock) |
 
 ## 1. Source of Truth & Sync
 
@@ -25,64 +45,79 @@ Node.js 22.12+. The server must be running on `http://localhost:8080`.
 ```sh
 npm ci           # install
 npm run dev      # http://localhost:5173 (the only origin the server's CORS allows)
+npm test         # Vitest, one run; must pass before a feature is done
 npm run build    # must pass before a feature is done
 ```
 
-There is no lint or test script yet; do not claim that one ran.
+There is no lint script yet; do not claim that one ran. Copy `.env.example` to `.env.local` for local settings; never commit or print `.env.local`.
 
 ## 4. Existing Code Map
 
-| File | Role |
+| Path | Role |
 | --- | --- |
-| `src/main.jsx` | Entry point; renders `App` and imports `style.css` |
-| `src/App.jsx` | Axios instance (`server`), team loading, demo toggle between the two screens |
-| `src/Login.jsx` | Demo login form; inputs are uncontrolled and nothing is sent |
-| `src/Dashboard.jsx` | Shows team name and members, with loading and error states |
-| `src/style.css` | The only stylesheet (there is no `App.css` or `index.css`) |
-
-The demo toggle is temporary: real login and routing replace it.
+| `src/main.jsx`, `src/App.jsx` | Entry point; providers, routes and page transitions |
+| `src/style.css` | Tailwind import, design tokens (`@theme`), `glass` / `glass-dark` / `flight-deck` utilities |
+| `src/api/apiClient.js` | Every server call (`authApi`, `teamApi`) and `ApiError` |
+| `src/context/AuthContext.jsx` | Logged-in user: `user`, `isInitializing`, `initError`, `login`, `register`, `logout`, `refreshUser` |
+| `src/constants/` | Brand name and logo path; error codes with Hebrew messages; departments |
+| `src/hooks/` | `useAuthForm`, shared by the login and register forms |
+| `public/airflow-logo.png` | The only logo file, used by `AirFlowEmblem` and as the favicon |
+| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation` |
+| `src/components/ui/` | Reusable UI kit |
+| `src/components/layout/`, `routing/`, `brand/` | `AppShell`, `AuthLayout`; route guards; logo, interactive relay chart (`RelayDiagram`, `FlightCorridor`, `ChartLines`; its routes, nodes and texts live in `relayData.js`), Flight Deck panel |
+| `src/components/PasswordRequirements.jsx`, `CrewPassModal.jsx`, `RecaptchaNotice.jsx` | Shared pieces of the auth screens and the top bar |
+| `src/pages/` | One component per screen |
+| `src/test/` | Test setup, app-wide tests, and the fake server in `helpers.jsx`. Other tests sit beside their file as `*.test.js(x)` |
 
 ## 5. Tech Stack & Course Conventions
 
-- React 19.3.1, Vite 8, Axios, standard CSS. **JavaScript only, no TypeScript.** No UI kits or CSS frameworks.
+- React 19, Vite 8, Tailwind CSS 4, `framer-motion`, Radix (Dialog, Popover, Tooltip), `sonner`, `lucide-react`. **JavaScript only, no TypeScript.** Do not add other UI libraries.
 - **Functional components only**, PascalCase names, one component per file. Compose small components (`ProposalCard`, `LiveResultsBoard`, `VoteStatusBanner`).
 - **Controlled inputs** (`useState` bound to `value` + `onChange`) for every form and filter.
 - **Web only.** The React Native app is DEFERRED: no mobile code and no Bearer tokens.
 
 **Routing: a true SPA that loads once (mandatory)**
-- Use `react-router-dom` (`BrowserRouter`, `Routes`, `Route`). It is **not installed yet**; add it with the first routing task.
+- Use `react-router-dom` (`BrowserRouter`, `Routes`, `Route`).
 - Navigate internally only with `<Link>`, `<NavLink>` or `useNavigate()` (`<Navigate>` for redirects). **Never** use `<a href="/...">` for internal routes, and never call `window.location.href = ...` or `window.location.reload()`.
 - Keep the layout shell (fixed top navigation bar) mounted **outside** `<Routes>`, so navigation swaps only the page content, with no reload or flicker.
-- Protected routes redirect to `/login` when the server returns `success: false` with the invalid/expired token code.
-- That code is planned as `ERROR_CODE_INVALID_TOKEN` and **has no number yet**. Take the number from the contract once it is implemented. Other errors must not log the user out.
+- `ProtectedRoute` redirects to `/login` when there is no user; `GuestOnlyRoute` redirects after login. Only code `8` (`ERROR_CODE_INVALID_TOKEN`) means logged out. Other errors must not log the user out.
+- Every return path goes through `getSafeRedirect()`, which allows only paths inside this app.
 
 **Single source of truth (mandatory)**
 
-Create each file with the first feature that needs it, not before.
-
 | Concern | Only place it lives |
 | --- | --- |
-| Axios instance: base URL, credentials, shared response and auth-expiry handling | `src/api/client.js` (move the instance out of `App.jsx`) |
+| Base URL, `credentials: 'include'`, timeout, error and session-expiry handling (native `fetch`) | `src/api/apiClient.js` |
 | Server error codes and their Hebrew messages | `src/constants/errorCodes.js`, matching the contract's `[IMPLEMENTED]` codes |
-| Logged-in user state | `src/context/AuthContext.jsx`, loaded from the server |
+| Field rules and their Hebrew messages | `src/utils/authValidation.js`: may be stricter than the server, never looser |
+| Relay diagram routes, nodes and Hebrew texts | `src/components/brand/relayData.js` |
+| Brand name and logo path | `src/constants/brand.js` (`index.html` repeats them, because it is static) |
+| Logged-in user state | `src/context/AuthContext.jsx`, loaded from `GET /auth/me` |
 
-- Components never import `axios` directly or contain a server URL.
-- On auth expiry, clear the user in `AuthContext` and let the protected route redirect.
+- Components never call `fetch` directly, and never contain a server URL. Add a function to `apiClient.js`.
+- On auth expiry, `apiClient` notifies `AuthContext`, which clears the user, and the protected route redirects.
+- **A refresh never flashes `/login`:** routes render only after `/auth/me` answers. If the server is unreachable, show a retry, not the login page.
+- If logout cannot reach the server, keep the user logged in and say so: the cookie is still valid.
 - Never copy derived values into `useState`. Compute them during render from the one state that owns the data (for example, a filtered list from `proposals` + `filter`).
 
 **Security & XSS (mandatory)**
 - **Never** use `dangerouslySetInnerHTML` or `innerHTML`, or inject HTML or scripts from user or API data. Render it as plain JSX text, which React escapes.
 - **Never** store tokens, passwords or sensitive user info in `localStorage` or `sessionStorage`. Rely only on the server's `HttpOnly` cookie, and never try to read it.
 
-**CAPTCHA on auth forms (mandatory)**
-- The `/register` and `/login` forms include the CAPTCHA widget and send the provider's one-time `captchaToken` with the form. The server verifies it with the provider; completing the widget in the client is **never** an authorization decision.
-- The token is single-use: reset the widget after every failed submit or token expiry, and never store or reuse a token.
-- Only the provider's public site key may appear in the client. The secret key stays on the server.
-- `captchaToken`, `ERROR_CODE_CAPTCHA_FAILED` and `ERROR_CODE_TOO_MANY_ATTEMPTS` are still `[PLANNED]` in the contract, and no provider is chosen yet. Wait until they are `[IMPLEMENTED]` before building this flow.
+**Password policy**
+- Register: 8–128 characters, printable ASCII only (`[\x21-\x7E]`: no Hebrew, no spaces), at least one `A-Z` and one special character. `PasswordRequirements` shows the live checklist from `PASSWORD_REQUIREMENTS`.
+- Login: required, up to 128 characters, no Hebrew or other non-ASCII text. It does not repeat the register rules.
+- This is a client rule only: the server still accepts any 8–128 characters.
+- Email and password inputs use `dir="ltr"`; their labels, icons and errors stay RTL.
+
+**reCAPTCHA v3 on auth forms (mandatory)**
+- `getCaptchaToken('login' | 'register')` runs on every submit and returns a new one-time `captchaToken` for the server to verify. It is **never** an authorization decision in the client, and is never stored or reused.
+- Without `VITE_RECAPTCHA_SITE_KEY`, no script is loaded and the token is `''`; the server's `RECAPTCHA_MODE=auto` fallback accepts it. Set both the site key and the server's secret key, or neither.
+- Only the public site key may appear in the client. Google's floating badge is hidden, so `RecaptchaNotice` with both links must stay visible.
+- Google's own script writes a `_grecaptcha` entry to `localStorage`. Our code writes nothing there.
 
 **API calls**
-- Cookie auth requires `withCredentials: true`. **Enable it only once the server's CORS allows credentials** (Auth phase); before that, the browser blocks the responses.
-- Handled failures return **HTTP 200 with `success: false`**, so always check `success`, then `errorCode`. Also handle network errors and timeouts. Payload fields are top-level, with no inner `data` wrapper.
+- Failures use HTTP 4xx/5xx, but `/get-system-info` reports codes `1` and `2` with HTTP 200, so `apiClient` checks both the status and `success`. Every failure becomes an `ApiError` whose `message` is Hebrew and safe to show. Payload fields are top-level, with no inner `data` wrapper.
 - Never show raw codes or English errors to users.
 - Every request-driven view handles loading, empty, error and success states.
 
@@ -96,27 +131,40 @@ Create each file with the first feature that needs it, not before.
 
 **Always invoke the `frontend-design` plugin** when designing or building a screen, layout or visual component. The rules below take precedence over its suggestions.
 
-**Direction:** a clean editorial, civic-tech data interface. Generous whitespace, thin borders, crisp hierarchy, and immediately scannable by a first-time user without instructions.
+**Direction: "Precision Flight Deck meets Tactile Liquid Glass".** Bespoke, art-directed Hebrew RTL at the level of Linear, Stripe and an airline crew portal, immediately scannable by a first-time user.
 
-**Avoid the generic "AI dashboard" look:** no purple/neon gradients, bloated cards, decorative clutter or emoji icons.
+**Banned (Anti-AI-Slop):** purple/indigo/pink gradients, neon blobs, default blue buttons, a lone white card on grey, native `<select>`, `alert()` / `confirm()`, `transition: all`, clipart, emoji icons, invented statistics.
 
-**Color:** define as CSS custom properties; do not scatter hex values.
+**Brand:** the product name is **AirFlow Relay**; "דמוקרטיה נזילה" appears only in explanatory text. Always show the logo through `AirFlowEmblem`, with no border or box around it, because it has its own frame. No game-HUD labels: no `//`, no monospace ALL-CAPS English tags.
 
-| Role | Value |
-| --- | --- |
-| Primary text, hover | `#123e3a` |
-| Primary action | `#106454` |
-| Canvas | `#edf5ef` |
-| Accent, focus ring | `#bc5425` |
-| Existing border / muted text | `#d5e1db` / `#48615d` |
+**Color:** tokens live in `@theme` in `src/style.css`. Use the class names (`bg-ink`, `text-sky-ink`), not raw hex.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `canvas` | `#f2f4f7` | Page, with the subtle chart grid |
+| `cockpit` / `cockpit-soft` | `#071324` / `#0d213b` | Flight Deck surfaces |
+| `porcelain` / `hairline` | `#ffffff` / `#d8e0ea` | Cards / 1px borders |
+| `ink` / `ink-muted` | `#091a32` / `#4a5b73` | Text and primary buttons / secondary text |
+| `sky` | `#0284c7` | Focus, active state |
+| `amber`, `emerald`, `crimson` | `#d97706`, `#059669`, `#dc2626` | Warning, verified, error |
+
+- The base accents are for shapes and icons. For small text use the `-ink` shades (`sky-ink`, `amber-ink`, `emerald-ink`, `crimson-ink`), which pass AA.
+
+**Liquid Glass:** only on elevated overlays: top bar, modals, dropdowns, tooltips, toasts, the tab pill and cards on the Flight Deck. Never on ordinary cards or behind long text. Do not nest one glass element inside another's DOM: `backdrop-filter` would not see the page.
+
+**UI kit:** use `src/components/ui/` for every screen: `Button`, `Input`, `DropdownSelect`, `Modal`, `Tooltip`, `Card`, `Badge`, `Alert`, `LoadingScreen`. Extend a component instead of making a second version. Toasts use `toast` from `sonner`.
+
+**Form feedback:** a field shows its error or green mark only after its first blur, then follows every change; submit checks all fields and focuses the first invalid one. Use `SubmitButton` in forms, so that pressing it does not blur the field and move the button.
+
+**Motion:** use the `springs` presets (`press`, `panel`, `glide`; 180–280ms) and `PageTransition`, `SmoothCollapse`, `StaggerContainer` / `StaggerItem` from `MotionPrimitives.jsx`. Motion shows what changed. `MotionConfig reducedMotion="user"` covers framer-motion; CSS animations need their own `prefers-reduced-motion` rule. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
 
 - Give For, Against and Uncounted one distinct semantic color each, used identically everywhere. Always pair color with a text label.
-- Text contrast meets WCAG AA (4.5:1). Small `#bc5425` text passes on white but **not** on the `#edf5ef` canvas.
+- Text contrast meets WCAG AA (4.5:1).
 
 **Typography & RTL**
-- Hebrew font: `Heebo` or `Rubik`; choose one and use it throughout (the boilerplate still uses Arial).
+- `IBM Plex Sans Hebrew` for everything; `JetBrains Mono` (`font-mono`) for codes, timestamps and counters.
 - `font-variant-numeric: tabular-nums` on **all** live vote counters and countdowns, so numbers never jitter during the 1,000+ voter simulation.
-- Use logical CSS properties (`margin-inline-start`, not `margin-left`). Wrap names, emails and mixed-direction text in `<bdi>`.
+- Use logical CSS properties (`margin-inline-start`, not `margin-left`). Wrap names, emails and mixed-direction text in `<bdi>`. Logical margins follow the element's **own** `dir`, so avoid them on `dir="ltr"` elements.
 - Use semantic HTML, real labels, visible focus and full keyboard access. Respect `prefers-reduced-motion`.
 
 **Every open proposal screen shows at a glance:**
@@ -139,4 +187,6 @@ After building or updating any UI screen, use **Playwright MCP** against `http:/
 - Run `code-review` before wrapping up a feature.
 - If a tool or the server is unavailable, say which check was skipped. Never report an unverified screen as verified.
 
-**Done means:** `npm run build` passes, visual QA is clean, and every API call matches the contract.
+**Tests:** cover new behaviour. Keep the suites for cookies and storage, refresh persistence, XSS, open redirects, reCAPTCHA, error codes and the field validation matrix passing.
+
+**Done means:** `npm test` and `npm run build` pass, visual QA is clean, and every API call matches the contract.
