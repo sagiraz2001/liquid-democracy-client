@@ -49,22 +49,46 @@ The demo toggle is temporary: real login and routing replace it.
 - **Controlled inputs** (`useState` bound to `value` + `onChange`) for every form and filter.
 - **Web only.** The React Native app is DEFERRED: no mobile code and no Bearer tokens.
 
-**Routing**
-- SPA routing with `react-router-dom`: `BrowserRouter`, `Routes`, `Route`, `Link`. It is **not installed yet**; add it with the first routing task.
-- Fixed top navigation bar. Protected routes redirect to `/login` when the server returns `success: false` with the invalid/expired token code.
+**Routing: a true SPA that loads once (mandatory)**
+- Use `react-router-dom` (`BrowserRouter`, `Routes`, `Route`). It is **not installed yet**; add it with the first routing task.
+- Navigate internally only with `<Link>`, `<NavLink>` or `useNavigate()` (`<Navigate>` for redirects). **Never** use `<a href="/...">` for internal routes, and never call `window.location.href = ...` or `window.location.reload()`.
+- Keep the layout shell (fixed top navigation bar) mounted **outside** `<Routes>`, so navigation swaps only the page content, with no reload or flicker.
+- Protected routes redirect to `/login` when the server returns `success: false` with the invalid/expired token code.
 - That code is planned as `ERROR_CODE_INVALID_TOKEN` and **has no number yet**. Take the number from the contract once it is implemented. Other errors must not log the user out.
 
+**Single source of truth (mandatory)**
+
+Create each file with the first feature that needs it, not before.
+
+| Concern | Only place it lives |
+| --- | --- |
+| Axios instance: base URL, credentials, shared response and auth-expiry handling | `src/api/client.js` (move the instance out of `App.jsx`) |
+| Server error codes and their Hebrew messages | `src/constants/errorCodes.js`, matching the contract's `[IMPLEMENTED]` codes |
+| Logged-in user state | `src/context/AuthContext.jsx`, loaded from the server |
+
+- Components never import `axios` directly or contain a server URL.
+- On auth expiry, clear the user in `AuthContext` and let the protected route redirect.
+- Never copy derived values into `useState`. Compute them during render from the one state that owns the data (for example, a filtered list from `proposals` + `filter`).
+
+**Security & XSS (mandatory)**
+- **Never** use `dangerouslySetInnerHTML` or `innerHTML`, or inject HTML or scripts from user or API data. Render it as plain JSX text, which React escapes.
+- **Never** store tokens, passwords or sensitive user info in `localStorage` or `sessionStorage`. Rely only on the server's `HttpOnly` cookie, and never try to read it.
+
+**CAPTCHA on auth forms (mandatory)**
+- The `/register` and `/login` forms include the CAPTCHA widget and send the provider's one-time `captchaToken` with the form. The server verifies it with the provider; completing the widget in the client is **never** an authorization decision.
+- The token is single-use: reset the widget after every failed submit or token expiry, and never store or reuse a token.
+- Only the provider's public site key may appear in the client. The secret key stays on the server.
+- `captchaToken`, `ERROR_CODE_CAPTCHA_FAILED` and `ERROR_CODE_TOO_MANY_ATTEMPTS` are still `[PLANNED]` in the contract, and no provider is chosen yet. Wait until they are `[IMPLEMENTED]` before building this flow.
+
 **API calls**
-- Use one shared Axios instance; never scatter base URLs across components.
 - Cookie auth requires `withCredentials: true`. **Enable it only once the server's CORS allows credentials** (Auth phase); before that, the browser blocks the responses.
-- The session cookie is `HttpOnly`: never try to read it, and never store tokens in `localStorage` or `sessionStorage`.
 - Handled failures return **HTTP 200 with `success: false`**, so always check `success`, then `errorCode`. Also handle network errors and timeouts. Payload fields are top-level, with no inner `data` wrapper.
-- Map error codes to Hebrew messages in one place. Never show raw codes or English errors to users.
+- Never show raw codes or English errors to users.
 - Every request-driven view handles loading, empty, error and success states.
 
 **Server authority**
 - Validate on the client for UX only. The server alone decides auth, permissions, eligibility, proposal state and vote counts.
-- Never send the acting user's ID or a vote weight, and never compute official totals in the client.
+- Never send privileged or derived fields (the acting user's `userId`, `voteWeight`, `role`) to control server behavior, and never compute official totals in the client.
 - Countdowns are display only; the server clock decides whether a proposal is open.
 - **Privacy:** never show a delegate's For/Against direction. Voter names beside choices appear only for simulated users in simulation mode.
 
