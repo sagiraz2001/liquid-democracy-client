@@ -9,8 +9,8 @@ export default function RecaptchaNotice() {
     return null
   }
   return (
-    <p className="mt-6 flex items-start gap-2 text-sm text-ink-muted">
-      <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald" />
+    <p className="mt-4 flex items-start gap-1.5 text-xs short:mt-3 text-ink-muted">
+      <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-emerald" />
       <span>
         מוגן ע״י Google reCAPTCHA, בכפוף ל
         <a className={LINK_CLASS} href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">מדיניות הפרטיות</a>

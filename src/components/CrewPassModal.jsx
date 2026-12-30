@@ -18,7 +18,7 @@ export default function CrewPassModal({ user, open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title="כרטיס איש צוות"
-      description="הפרטים שאיתם נרשמת למערכת"
+      description="הפרטים שאיתם נרשמתם למערכת"
       hideHeader
       className="p-0"
       closeClassName="bg-white/12 text-white hover:bg-white/22"

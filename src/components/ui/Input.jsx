@@ -2,19 +2,23 @@ import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
-import { SmoothCollapse, springs } from './MotionPrimitives.jsx'
-import ValidMark from './ValidMark.jsx'
+import FieldMark from './FieldMark.jsx'
+import FieldMessage from './FieldMessage.jsx'
+import { springs } from './MotionPrimitives.jsx'
 
 /**
  * Controlled text input. type="password" adds a show/hide button.
+ * `success` is a green confirmation under the field; an `error` replaces it.
+ * `messageClassName` can reserve more lines for the message.
  * `describedById` is the id of extra help rendered elsewhere, such as PasswordRequirements.
  */
-export default function Input({ label, hint, describedById, icon: Icon, error, isValid = false, type = 'text', className, ...props }) {
+export default function Input({ label, hint, describedById, icon: Icon, error, success, isValid = false, type = 'text', className, messageClassName, ...props }) {
   const id = useId()
   const [isRevealed, setIsRevealed] = useState(false)
   const isPassword = type === 'password'
   const inputType = isPassword && isRevealed ? 'text' : type
-  const descriptionIds = [error && `${id}-error`, describedById].filter(Boolean).join(' ')
+  const descriptionIds = [(error || success) && `${id}-message`, describedById].filter(Boolean).join(' ')
+  const status = error ? 'invalid' : isValid && 'valid'
   const ToggleIcon = isRevealed ? EyeOff : Eye
 
   return (
@@ -25,10 +29,11 @@ export default function Input({ label, hint, describedById, icon: Icon, error, i
       </label>
       <div
         className={cn(
-          'group relative flex h-12 items-center gap-3 overflow-hidden rounded-xl border bg-porcelain px-3.5',
-          'transition-[border-color,box-shadow] duration-200',
-          'focus-within:border-sky focus-within:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
-          error ? 'border-crimson' : 'border-field hover:border-ink/70',
+          'group relative flex h-12 items-center short:h-11 gap-3 overflow-hidden rounded-xl border bg-porcelain px-3.5',
+          'transition-[border-color] duration-200',
+          error
+            ? 'border-crimson focus-within:shadow-[0_0_0_4px_rgb(220_38_38/0.16)]'
+            : 'border-field hover:border-ink/70 focus-within:border-sky focus-within:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
         )}
       >
         {Icon && (
@@ -42,10 +47,10 @@ export default function Input({ label, hint, describedById, icon: Icon, error, i
           type={inputType}
           aria-invalid={Boolean(error)}
           aria-describedby={descriptionIds || undefined}
-          className="h-full min-w-0 flex-1 bg-transparent text-right text-base outline-none placeholder:text-ink-muted/80"
+          className="h-full w-0 min-w-0 flex-1 bg-transparent text-right text-base outline-none placeholder:text-ink-muted"
           {...props}
         />
-        <ValidMark show={isValid} />
+        <FieldMark status={status} />
         {isPassword && (
           <button
             type="button"
@@ -68,9 +73,7 @@ export default function Input({ label, hint, describedById, icon: Icon, error, i
           </button>
         )}
       </div>
-      <SmoothCollapse open={Boolean(error)}>
-        <p id={`${id}-error`} className="pt-1.5 text-sm text-crimson-ink">{error}</p>
-      </SmoothCollapse>
+      <FieldMessage id={`${id}-message`} error={error} success={success} className={messageClassName} />
     </div>
   )
 }

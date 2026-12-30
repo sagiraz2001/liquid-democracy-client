@@ -1,8 +1,8 @@
 import { KeyRound, Mail } from 'lucide-react'
-import Alert from '../components/ui/Alert.jsx'
+import FormError from '../components/ui/FormError.jsx'
 import Input from '../components/ui/Input.jsx'
-import { SmoothCollapse } from '../components/ui/MotionPrimitives.jsx'
 import SubmitButton from '../components/ui/SubmitButton.jsx'
+import { EMAIL_PLACEHOLDER } from '../constants/brand.js'
 import { ERROR_CODES, getErrorMessage } from '../constants/errorCodes.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAuthForm } from '../hooks/useAuthForm.js'
@@ -35,12 +35,12 @@ export default function LoginPage() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <h1 className="text-3xl font-semibold">כניסה למערכת</h1>
-      <p className="mt-1.5 mb-7 text-ink-muted">התחברו עם האימייל שאיתו נרשמתם.</p>
+      <p className="mt-1 mb-5 text-ink-muted">התחברו עם האימייל שאיתו נרשמתם.</p>
 
-      <div className="space-y-5">
+      <div className="space-y-1">
         <Input
           label="אימייל" type="email" dir="ltr" autoComplete="email" icon={Mail}
-          placeholder="dana@airflow.co.il" {...getFieldProps('email')}
+          placeholder={EMAIL_PLACEHOLDER} {...getFieldProps('email')}
         />
         <Input
           label="סיסמה" type="password" dir="ltr" autoComplete="current-password" icon={KeyRound}
@@ -48,12 +48,10 @@ export default function LoginPage() {
         />
       </div>
 
-      <SmoothCollapse open={Boolean(serverError)}>
-        <Alert className="mt-5">{serverError}</Alert>
-      </SmoothCollapse>
-      <SubmitButton loading={isSubmitting} className="mt-7 w-full">
+      <SubmitButton loading={isSubmitting} className="mt-3 w-full">
         {isSubmitting ? 'מתחברים…' : 'התחברות'}
       </SubmitButton>
+      <FormError message={serverError} />
     </form>
   )
 }

@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { Provider as TooltipProvider } from '@radix-ui/react-tooltip'
-import { AnimatePresence, MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import AppShell from './components/layout/AppShell.jsx'
@@ -13,37 +14,43 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
-const AUTH_PATHS = ['/login', '/register']
-
 function AppRoutes() {
-  const { isInitializing, initError, refreshUser } = useAuth()
+  const { user, isInitializing, initError, refreshUser } = useAuth()
   const location = useLocation()
+  const isReady = !isInitializing && !initError
+  const hasShownPage = useRef(false)
+
+  useEffect(() => {
+    if (isReady) hasShownPage.current = true
+  }, [isReady])
 
   // Wait for /auth/me before choosing a route, so a refresh never flashes the login page.
-  if (isInitializing || initError) {
+  if (!isReady) {
     return <LoadingScreen error={initError} onRetry={refreshUser} />
   }
 
   // Login and register share one key: AuthLayout stays mounted and animates only the form.
-  const transitionKey = AUTH_PATHS.includes(location.pathname) ? 'auth' : location.pathname
+  // The key follows `user`, so sending a guest from "/" to "/login" is not animated as a page change.
+  const transitionKey = user ? location.pathname : 'auth'
   return (
     <AppShell>
-      <AnimatePresence mode="wait">
-        <PageTransition key={transitionKey}>
-          <Routes location={location}>
-            <Route element={<GuestOnlyRoute />}>
-              <Route element={<AuthLayout />}>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-              </Route>
+      {/* No exit animation: the route guards empty the old page as soon as `user` changes, so an exit
+          would only show a blank screen. */}
+      {/* The first page replaces the loading screen at once: a fade would flash the light background. */}
+      <PageTransition key={transitionKey} instant={!hasShownPage.current}>
+        <Routes location={location}>
+          <Route element={<GuestOnlyRoute />}>
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
             </Route>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<DashboardPage />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </PageTransition>
-      </AnimatePresence>
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<DashboardPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </PageTransition>
     </AppShell>
   )
 }

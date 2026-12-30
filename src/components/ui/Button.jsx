@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { LoaderCircle } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
 import { springs } from './MotionPrimitives.jsx'
@@ -21,7 +21,6 @@ export default function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      whileHover={isDisabled ? undefined : { y: -1 }}
       whileTap={isDisabled ? undefined : { scale: 0.975 }}
       transition={springs.press}
       className={cn(
@@ -33,20 +32,11 @@ export default function Button({
       )}
       {...props}
     >
-      <AnimatePresence initial={false}>
-        {loading && (
-          <motion.span
-            aria-hidden="true"
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            transition={springs.panel}
-            className="overflow-hidden"
-          >
-            <LoaderCircle className="size-4.5 animate-spin" />
-          </motion.span>
-        )}
-      </AnimatePresence>
+      {loading && (
+        <motion.span aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.14 }}>
+          <LoaderCircle className="size-4.5 animate-spin" />
+        </motion.span>
+      )}
       {children}
     </motion.button>
   )

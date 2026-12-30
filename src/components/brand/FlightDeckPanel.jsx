@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { PlaneTakeoff, Undo2 } from 'lucide-react'
-import { BRAND_NAME } from '../../constants/brand.js'
+import { BRAND_NAME, BRAND_SUBTITLE } from '../../constants/brand.js'
 import { springs } from '../ui/MotionPrimitives.jsx'
 import AirFlowEmblem from './AirFlowEmblem.jsx'
 import RelayDiagram from './RelayDiagram.jsx'
 import { RULES } from './relayData.js'
 
+const CARD_VARIANTS = { rest: { y: 0 }, lifted: { y: -4 } }
 const RULE_ICONS = { chainRule: PlaneTakeoff, overrideRule: Undo2 }
 
 /** Dark side of the auth screens, joined to the form like the stub of a boarding pass. */
@@ -24,7 +25,10 @@ export default function FlightDeckPanel() {
 
       <div className="relative flex items-center gap-3 lg:hidden">
         <AirFlowEmblem className="size-10" />
-        <span className="text-lg font-semibold" dir="ltr">{BRAND_NAME}</span>
+        <div>
+          <p className="text-lg leading-tight font-semibold"><bdi>{BRAND_NAME}</bdi></p>
+          <p className="text-sm text-white/75">{BRAND_SUBTITLE}</p>
+        </div>
       </div>
 
       <div className="relative hidden min-h-0 flex-1 pb-4 lg:block">
@@ -44,20 +48,28 @@ export default function FlightDeckPanel() {
         {RULES.map(({ id, title, cardText }) => {
           const Icon = RULE_ICONS[id]
           return (
+            // The outer box stays still and catches the pointer. If it moved too, a pointer on its
+            // edge would keep entering and leaving, and the card would shake.
             <motion.div
               key={id}
+              initial="rest"
+              whileHover="lifted"
               onPointerEnter={() => setHoveredId(id)}
               onPointerLeave={() => setHoveredId(null)}
-              whileHover={{ y: -4 }}
-              transition={springs.press}
-              className="glass-dark group relative overflow-hidden rounded-2xl px-6 py-5 short:px-5 short:py-3.5 transition-[border-color] duration-200 hover:border-sky-bright/60"
+              className="group grid"
             >
-              <span aria-hidden="true" className="glass-sheen" />
-              <dt className="relative flex items-center gap-2.5 font-semibold">
-                <Icon aria-hidden="true" className="size-5 text-sky-bright" />
-                {title}
-              </dt>
-              <dd className="relative mt-2.5 leading-[1.7] text-pretty text-white/75 short:mt-1 short:text-sm">{cardText}</dd>
+              <motion.div
+                variants={CARD_VARIANTS}
+                transition={springs.press}
+                className="relative overflow-hidden rounded-2xl border border-white/14 bg-ink/78 px-6 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_18px_44px_-16px_rgb(0_0_0/0.55)] transition-[border-color] duration-200 group-hover:border-sky-bright/60 short:px-5 short:py-3.5"
+              >
+                <span aria-hidden="true" className="glass-sheen" />
+                <dt className="relative flex items-center gap-2.5 font-semibold">
+                  <Icon aria-hidden="true" className="size-5 text-sky-bright" />
+                  {title}
+                </dt>
+                <dd className="relative mt-2.5 leading-[1.7] text-pretty text-white/75 short:mt-1 short:text-sm">{cardText}</dd>
+              </motion.div>
             </motion.div>
           )
         })}

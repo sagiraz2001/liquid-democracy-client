@@ -48,7 +48,7 @@ function Route({ route, state }) {
       <path d={d} className={cn(STROKES[kind], 'transition-opacity duration-300')} strokeWidth="8" strokeLinecap="round" opacity={isActive ? 0.18 : 0} />
       <motion.path
         d={d}
-        className={cn(STROKES[kind], 'transition-[stroke-opacity,stroke-width] duration-300')}
+        className={cn(STROKES[kind], 'transition-[stroke-opacity] duration-300')}
         strokeOpacity={opacity}
         strokeWidth={isActive ? 2.25 : 1.5}
         initial={{ pathLength: 0 }}

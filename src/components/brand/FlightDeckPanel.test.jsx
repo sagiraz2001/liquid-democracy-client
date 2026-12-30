@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { mockServer, renderApp } from '../../test/helpers.jsx'
 import { ROUTES, WAYPOINTS as RELAY_WAYPOINTS } from './relayData.js'
 
-const INSTRUCTION = 'הצביעו על נקודה בתרשים כדי לראות לאן הקול מגיע'
+const INSTRUCTION = 'רחפו או הקישו על נקודה כדי לעקוב אחר מסלול הקול'
 
 const WAYPOINTS = [
   ['הקול שלך', ['voiceToDelegate', 'delegateToResult'],
@@ -117,8 +117,8 @@ describe('Flight Deck panel', () => {
 
   it('shows the new label, without HUD-style text', async () => {
     await openLogin()
-    expect(document.body).toHaveTextContent('AirFlow Relayהצבעות קהילה · AirFlow')
-    expect(screen.getByRole('complementary')).not.toHaveTextContent('הצבעות קהילה')
+    expect(document.body).toHaveTextContent('AirFlow Relayמערכת ההצבעות של עובדי AirFlow')
+    expect(document.body).not.toHaveTextContent('הצבעות קהילה')
     expect(document.body).not.toHaveTextContent('//')
   })
 })
