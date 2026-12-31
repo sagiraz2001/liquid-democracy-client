@@ -44,7 +44,7 @@ export default function FlightDeckPanel() {
         </p>
       </div>
 
-      <dl className="relative mt-5 hidden gap-4 lg:grid lg:grid-cols-2 lg:short:mt-4">
+      <div className="relative mt-5 hidden gap-4 lg:grid lg:grid-cols-2 lg:short:mt-4">
         {RULES.map(({ id, title, cardText }) => {
           const Icon = RULE_ICONS[id]
           return (
@@ -64,16 +64,16 @@ export default function FlightDeckPanel() {
                 className="relative overflow-hidden rounded-2xl border border-white/14 bg-ink/78 px-6 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_18px_44px_-16px_rgb(0_0_0/0.55)] transition-[border-color] duration-200 group-hover:border-sky-bright/60 short:px-5 short:py-3.5"
               >
                 <span aria-hidden="true" className="glass-sheen" />
-                <dt className="relative flex items-center gap-2.5 font-semibold">
+                <p className="relative flex items-center gap-2.5 font-semibold">
                   <Icon aria-hidden="true" className="size-5 text-sky-bright" />
                   {title}
-                </dt>
-                <dd className="relative mt-2.5 leading-[1.7] text-pretty text-white/75 short:mt-1 short:text-sm">{cardText}</dd>
+                </p>
+                <p className="relative mt-2.5 leading-[1.7] text-pretty text-white/75 short:mt-1 short:text-sm">{cardText}</p>
               </motion.div>
             </motion.div>
           )
         })}
-      </dl>
+      </div>
     </aside>
   )
 }
