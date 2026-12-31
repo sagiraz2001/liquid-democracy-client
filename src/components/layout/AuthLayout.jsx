@@ -16,6 +16,7 @@ const TABS = [
 
 /**
  * Stays mounted while switching between login and register; only the form changes.
+ * On phones only the form row grows, so the tabs stay in place when a form is shorter than the screen.
  * When the form is taller than the window the page scrolls, and the dark panel stays in place.
  */
 export default function AuthLayout() {
@@ -25,7 +26,7 @@ export default function AuthLayout() {
   useEffect(preloadRecaptcha, [])
 
   return (
-    <div data-auth-layout className="grid min-h-dvh lg:grid-cols-[minmax(29rem,5fr)_7fr]">
+    <div data-auth-layout className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(29rem,5fr)_7fr]">
       <div className="order-2 flex flex-col px-5 py-8 sm:px-10 lg:order-1 lg:px-14 lg:pt-6 lg:pb-3 lg:short:pt-4">
         <div className="mx-auto hidden w-full flex-col items-center justify-center text-center lg:flex">
           <div className="flex items-center justify-center gap-3">

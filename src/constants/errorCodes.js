@@ -13,8 +13,8 @@ export const ERROR_CODES = {
 }
 
 const ERROR_MESSAGES = {
-  [ERROR_CODES.DATABASE]: 'שגיאת מסד נתונים זמנית, נא לנסות שוב.',
-  [ERROR_CODES.WRONG_SCHEMA]: 'שגיאת תצורה בסכמת השרת.',
+  [ERROR_CODES.DATABASE]: 'השירות אינו זמין כרגע, נא לנסות שוב בעוד רגע.',
+  [ERROR_CODES.WRONG_SCHEMA]: 'השירות אינו זמין כרגע, נא לנסות שוב בעוד רגע.',
   [ERROR_CODES.VALIDATION_FAILED]: 'אחד הנתונים שהוזנו אינו תקין — נא לבדוק את השדות.',
   [ERROR_CODES.EMAIL_TAKEN]: 'כתובת האימייל כבר רשומה במערכת.',
   [ERROR_CODES.INVALID_CREDENTIALS]: 'אימייל או סיסמה שגויים.',

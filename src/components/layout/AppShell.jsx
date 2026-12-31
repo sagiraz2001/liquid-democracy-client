@@ -66,7 +66,7 @@ export default function AppShell({ children }) {
   const { user, logout } = useAuth()
   return (
     <>
-      {user && <TopBar user={user} onLogout={logout} />}
+      {user && <TopBar key={user.id} user={user} onLogout={logout} />}
       <main>{children}</main>
     </>
   )

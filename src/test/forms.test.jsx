@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PASSWORD, USER, bodyOf, callsTo, fail, mockServer, ok, renderApp } from './helpers.jsx'
+import { PASSWORD, USER, bodyOf, callsTo, fail, googlePromise, mockServer, ok, renderApp } from './helpers.jsx'
 
 async function fillLogin(user) {
   await user.type(await screen.findByLabelText('אימייל'), USER.email)
@@ -135,7 +135,7 @@ describe('forms with an active reCAPTCHA key', () => {
     ['/register', 'register', fillRegister],
   ])('%s sends the token for its own action', async (path, action, fill) => {
     vi.stubEnv('VITE_RECAPTCHA_SITE_KEY', 'test-key')
-    const execute = vi.fn(async () => 'one-time-token')
+    const execute = vi.fn(() => googlePromise(Promise.resolve('one-time-token')))
     vi.stubGlobal('grecaptcha', { ready: (callback) => callback(), execute })
     const server = mockServer()
     const { user } = renderApp(path)
@@ -180,7 +180,7 @@ describe('dashboard', () => {
       '/get-system-info': () => (isBroken ? fail(200, 1) : ok({ teamName: 'sagi_noa_team' })),
     })
     const { user } = renderApp('/')
-    expect(await screen.findByRole('alert')).toHaveTextContent('שגיאת מסד נתונים זמנית')
+    expect(await screen.findByRole('alert')).toHaveTextContent('השירות אינו זמין כרגע')
     isBroken = false
     await user.click(screen.getByRole('button', { name: 'ניסיון נוסף' }))
     expect(await screen.findByText('sagi_noa_team')).toBeInTheDocument()

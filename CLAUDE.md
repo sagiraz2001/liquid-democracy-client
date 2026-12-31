@@ -16,7 +16,7 @@ A feature branch is **not done** until this file matches the code.
 
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation, test suite (449 tests in 8 files, including the QA journeys in `src/test/e2e/`) |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation, test suite (992 tests in 11 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix and the login test plan (FE-01 to FE-24)) |
 | Next | Phase 2: proposals and voting. Build only what the contract marks `[IMPLEMENTED]` |
 | Routes | `/login`, `/register` (guests only); `/` dashboard (protected); any other path redirects to `/` |
 | UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `DropdownSelect`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
@@ -98,6 +98,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Components never call `fetch` directly, and never contain a server URL. Add a function to `apiClient.js`.
 - On auth expiry, `apiClient` notifies `AuthContext`, which clears the user, and the protected route redirects.
 - **A refresh never flashes `/login`:** routes render only after `/auth/me` answers. If the server is unreachable, show a retry, not the login page.
+- **`/auth/me` runs once per page load**, and again only when another tab reports a login or logout (`BroadcastChannel`), when Back restores the page from memory, or when a logged-in user returns to the tab (at most every 30 seconds). Never tie it to `focus`: that flooded the server with 401s. Every check, login and logout is numbered, and an answer older than the last one applied is ignored. Page keys include `user.id`, so no state passes from one user to another.
 - If logout cannot reach the server, keep the user logged in and say so: the cookie is still valid.
 - Never copy derived values into `useState`. Compute them during render from the one state that owns the data (for example, a filtered list from `proposals` + `filter`).
 
@@ -108,18 +109,21 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 **Password policy**
 - Register: 8–128 characters, printable ASCII only (`[\x21-\x7E]`: no Hebrew, no spaces), at least one `A-Z` and one special character. `PasswordRequirements` shows the live checklist from `PASSWORD_REQUIREMENTS`.
 - Login: required, up to 128 characters, no Hebrew or other non-ASCII text. It does not repeat the register rules.
-- This is a client rule only: the server still accepts any 8–128 characters.
+- The server enforces the same registration policy (`PasswordPolicy`). Change both together.
+- `Input` removes the HTML `value` attribute of password fields, which React would otherwise fill with the typed password.
 - Email and password inputs use `dir="ltr"`; their labels, icons and errors stay RTL.
 
 **reCAPTCHA v3 on auth forms (mandatory)**
 - `getCaptchaToken('login' | 'register')` runs on every submit and returns a new one-time `captchaToken` for the server to verify. It is **never** an authorization decision in the client, and is never stored or reused.
+- `grecaptcha.execute()` returns an object with `then()` but no `finally()`. Use it only through `await` or `Promise.race`, and mock it that way in tests (`googlePromise` in `helpers.jsx`).
+- Loading and executing each have a 10-second limit, so a silent Google never leaves the button busy. A failure shows the code `6` message, sends nothing and allows a retry.
 - Without `VITE_RECAPTCHA_SITE_KEY`, no script is loaded and the token is `''`; the server's `RECAPTCHA_MODE=auto` fallback accepts it. Set both the site key and the server's secret key, or neither.
 - Only the public site key may appear in the client. Google's floating badge is hidden, so `RecaptchaNotice` with both links must stay visible.
 - Google's own script writes a `_grecaptcha` entry to `localStorage`. Our code writes nothing there.
 
 **API calls**
 - Failures use HTTP 4xx/5xx, but `/get-system-info` reports codes `1` and `2` with HTTP 200, so `apiClient` checks both the status and `success`. Every failure becomes an `ApiError` whose `message` is Hebrew and safe to show. Payload fields are top-level, with no inner `data` wrapper.
-- Never show raw codes or English errors to users.
+- Never show raw codes, English errors or internal details (database, schema) to users. Forms show only the message of an `ApiError`; any other exception becomes the general message.
 - Every request-driven view handles loading, empty, error and success states.
 
 **Server authority**

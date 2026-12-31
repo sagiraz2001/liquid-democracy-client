@@ -1,4 +1,5 @@
 import { KeyRound, Mail } from 'lucide-react'
+import { ApiError } from '../api/apiClient.js'
 import FormError from '../components/ui/FormError.jsx'
 import Input from '../components/ui/Input.jsx'
 import SubmitButton from '../components/ui/SubmitButton.jsx'
@@ -23,10 +24,10 @@ export default function LoginPage() {
     try {
       await login({ email: email.trim(), password, captchaToken })
     } catch (error) {
-      // The form was already checked here, so code 3 means a password too short to belong to
-      // any account. For the user that is simply a wrong password.
+      // The form was already checked here, so code 3 means details that cannot
+      // belong to any account. For the user that is simply a wrong email or password.
       if (error.code === ERROR_CODES.VALIDATION_FAILED) {
-        throw new Error(getErrorMessage(ERROR_CODES.INVALID_CREDENTIALS))
+        throw new ApiError(ERROR_CODES.INVALID_CREDENTIALS, getErrorMessage(ERROR_CODES.INVALID_CREDENTIALS))
       }
       throw error
     }

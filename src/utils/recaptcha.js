@@ -2,6 +2,7 @@ import { ApiError } from '../api/apiClient.js'
 import { ERROR_CODES, getErrorMessage } from '../constants/errorCodes.js'
 
 const LOAD_TIMEOUT_MS = 10000
+const EXECUTE_TIMEOUT_MS = 10000
 let scriptPromise = null
 
 function getSiteKey() {
@@ -30,6 +31,11 @@ function loadScript(siteKey) {
         fail()
       }
       script.onload = () => {
+        // An ad blocker may answer with an empty script instead of blocking it.
+        if (!window.grecaptcha?.ready) {
+          script.onerror()
+          return
+        }
         window.grecaptcha.ready(() => {
           clearTimeout(timer)
           resolve()
@@ -39,6 +45,23 @@ function loadScript(siteKey) {
     })
   }
   return scriptPromise
+}
+
+/**
+ * Google may never answer, which would leave the submit button busy forever.
+ * execute() does not return a real Promise: its object has then() but no finally().
+ * So use it only with await or Promise.race, which need nothing but then().
+ */
+async function executeWithTimeout(siteKey, action) {
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('reCAPTCHA timed out')), EXECUTE_TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([window.grecaptcha.execute(siteKey, { action }), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /**
@@ -52,7 +75,9 @@ export async function getCaptchaToken(action) {
   }
   try {
     await loadScript(siteKey)
-    return await window.grecaptcha.execute(siteKey, { action })
+    const token = await executeWithTimeout(siteKey, action)
+    if (!token?.trim()) throw new Error('reCAPTCHA returned no token')
+    return token
   } catch {
     throw new ApiError(ERROR_CODES.CAPTCHA_FAILED, getErrorMessage(ERROR_CODES.CAPTCHA_FAILED))
   }

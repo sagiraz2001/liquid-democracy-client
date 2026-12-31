@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { authApi } from '../api/apiClient.js'
 import { getSafeRedirect } from '../utils/safeRedirect.js'
-import { fail, mockServer } from './helpers.jsx'
+import { fail, googlePromise, mockServer } from './helpers.jsx'
 
 describe('getSafeRedirect', () => {
   it.each([
@@ -18,8 +18,8 @@ describe('getSafeRedirect', () => {
 
 describe('error messages', () => {
   it.each([
-    [500, 1, 'שגיאת מסד נתונים זמנית, נא לנסות שוב.'],
-    [200, 2, 'שגיאת תצורה בסכמת השרת.'],
+    [500, 1, 'השירות אינו זמין כרגע, נא לנסות שוב בעוד רגע.'],
+    [200, 2, 'השירות אינו זמין כרגע, נא לנסות שוב בעוד רגע.'],
     [400, 3, 'אחד הנתונים שהוזנו אינו תקין — נא לבדוק את השדות.'],
     [409, 4, 'כתובת האימייל כבר רשומה במערכת.'],
     [401, 5, 'אימייל או סיסמה שגויים.'],
@@ -57,7 +57,7 @@ describe('reCAPTCHA', () => {
 
   it('loads the script once and gets a new token for each action', async () => {
     vi.stubEnv('VITE_RECAPTCHA_SITE_KEY', 'test-key')
-    const execute = vi.fn(async (key, { action }) => `token-${action}`)
+    const execute = vi.fn((key, { action }) => googlePromise(Promise.resolve(`token-${action}`)))
     vi.stubGlobal('grecaptcha', { ready: (callback) => callback(), execute })
 
     const first = recaptcha.getCaptchaToken('login')

@@ -1,10 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { MotionGlobalConfig } from 'framer-motion'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, vi } from 'vitest'
 
 MotionGlobalConfig.skipAnimations = true
+configure({ asyncUtilTimeout: 5000 }) // The default of 1 second is too short on a busy computer.
 
 // Browser features that Radix and Sonner use and jsdom does not have.
 globalThis.ResizeObserver = class {

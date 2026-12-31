@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import { ApiError } from '../api/apiClient.js'
+import { ERROR_CODES, getErrorMessage } from '../constants/errorCodes.js'
 import { getFirstInvalidField } from '../utils/authValidation.js'
 
 /**
  * Shared behaviour of the login and register forms.
  * `validate(values)` returns one message per field ('' = valid). `submit(values)` sends the
- * request, and may throw an ApiError whose message is shown above the button.
+ * request, and may throw an ApiError whose message is shown below the button.
  */
 export function useAuthForm({ initialValues, validate, submit }) {
   const [values, setValues] = useState(initialValues)
@@ -54,7 +56,8 @@ export function useAuthForm({ initialValues, validate, submit }) {
     try {
       await submit(values)
     } catch (error) {
-      setServerError(error.message)
+      // Any other error is a bug with a technical English message, which users must not see.
+      setServerError(error instanceof ApiError ? error.message : getErrorMessage(ERROR_CODES.INTERNAL))
     } finally {
       submitLock.current = false
       setIsSubmitting(false)

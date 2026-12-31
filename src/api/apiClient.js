@@ -45,17 +45,29 @@ async function request(method, path, body) {
     return data
   }
 
-  const code = data?.errorCode ?? ERROR_CODES.INTERNAL
-  if (code === ERROR_CODES.INVALID_TOKEN) {
+  // A proxy in front of the server may answer 429 without our JSON.
+  const fallbackCode = response.status === 429 ? ERROR_CODES.TOO_MANY_ATTEMPTS : ERROR_CODES.INTERNAL
+  const code = data?.errorCode ?? fallbackCode
+  // AuthContext handles the answer of /auth/me itself, because only it knows if that answer is still relevant.
+  if (code === ERROR_CODES.INVALID_TOKEN && path !== '/auth/me') {
     handleSessionExpired?.()
   }
   throw new ApiError(code, getErrorMessage(code))
 }
 
+/** Returns the user. A "success" without one is an error, so nobody is logged in by mistake. */
+async function requestUser(method, path, body) {
+  const { user } = await request(method, path, body)
+  if (!user) {
+    throw new ApiError(ERROR_CODES.INTERNAL, getErrorMessage(ERROR_CODES.INTERNAL))
+  }
+  return user
+}
+
 export const authApi = {
-  me: () => request('GET', '/auth/me'),
-  login: (credentials) => request('POST', '/auth/login', credentials),
-  register: (details) => request('POST', '/auth/register', details),
+  me: () => requestUser('GET', '/auth/me'),
+  login: (credentials) => requestUser('POST', '/auth/login', credentials),
+  register: (details) => requestUser('POST', '/auth/register', details),
   logout: () => request('POST', '/auth/logout'),
 }
 
