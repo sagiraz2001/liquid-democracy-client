@@ -45,7 +45,7 @@ describe('dashboard', () => {
   it('filters by the bar, by the buttons and by topic, and keeps the filters in the address', async () => {
     const server = serve()
     const { user } = renderApp('/')
-    const bar = await screen.findByRole('group', { name: 'התפלגות ההצעות לפי מצב' })
+    const bar = await screen.findByRole('group', { name: 'התפלגות הצעות' })
     const openSegment = within(bar).getByRole('button', { name: 'פתוחות: 2 מתוך 4 (50%)' })
 
     await user.click(openSegment)
@@ -404,5 +404,40 @@ describe('new proposal', () => {
     const { user } = await openForm({ isFilled: false })
     await user.click(screen.getByRole('button', { name: 'הסבר: פתיחה' }))
     expect(await screen.findByRole('tooltip')).toHaveTextContent('עד מועד הפתיחה ההצעה מוצגת לכל העובדים כמתוכננת.')
+  })
+})
+
+describe('author line, bar label and card arrow', () => {
+  const authorLine = () => screen.getByText(/^הוצעה על ידי:/)
+
+  it.each([
+    ['English name, Hebrew department', 'Dana Levi', 'תחזוקה', 'הוצעה על ידי: Dana Levi · תחזוקה'],
+    ['no department', 'Dana Levi', null, 'הוצעה על ידי: Dana Levi'],
+    ['empty department', 'נועה כהן', '', 'הוצעה על ידי: נועה כהן'],
+  ])('shows the author the same way on the card and on the page: %s', async (name, createdByName, createdByDepartment, line) => {
+    const proposal = { ...PROPOSALS[0], id: 5, createdByName, createdByDepartment }
+    serve({ '/proposals': () => listReply([proposal]), '/proposals/5': () => one(proposal) })
+    const { user } = renderApp('/')
+    const link = await screen.findByRole('link', { name: proposal.title })
+    expect(authorLine().textContent).toBe(line)
+    expect(screen.getByText(createdByName).tagName).toBe('BDI')
+    await user.click(link)
+    await screen.findByRole('heading', { level: 1, name: proposal.title })
+    expect(authorLine().textContent).toBe(line)
+    expect(screen.getByText(createdByName).tagName).toBe('BDI')
+  })
+
+  it('labels the bar, and marks every card with a decorative arrow that never blocks the click', async () => {
+    serve()
+    renderApp('/')
+    expect(await screen.findByText('התפלגות הצעות')).toBeVisible()
+    const cards = screen.getAllByRole('article')
+    expect(cards.length).toBeGreaterThan(1)
+    for (const card of cards) {
+      const arrow = card.querySelector('svg.lucide-chevron-left')
+      expect(arrow).toHaveAttribute('aria-hidden', 'true')
+      expect(arrow).toHaveClass('pointer-events-none', 'motion-reduce:transition-none')
+      expect(within(card).getAllByRole('link')).toHaveLength(1)
+    }
   })
 })

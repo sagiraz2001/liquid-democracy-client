@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { motion } from 'framer-motion'
 import { STATUSES } from '../../constants/proposals.js'
 import { cn } from '../../utils/cn.js'
@@ -6,20 +6,22 @@ import { springs } from '../ui/MotionPrimitives.jsx'
 import Tooltip from '../ui/Tooltip.jsx'
 
 /**
- * How all the community's proposals divide between the statuses. The bar and the buttons under it
+ * How all the proposals divide between the statuses. The bar and the buttons under it
  * do the same: choose a status, or show everything again. `value` is '' when all are shown.
  */
 export default function StatusBar({ counts, value, onChange }) {
   const [hovered, setHovered] = useState('')
+  const labelId = useId()
   const highlighted = hovered || value
   const segments = STATUSES.filter(({ countKey }) => counts[countKey] > 0)
   const choices = [{ value: '', countKey: 'total', plural: 'הכול' }, ...STATUSES]
 
   return (
     <div>
+      <p id={labelId} className="mb-2 text-sm font-medium">התפלגות הצעות</p>
       <motion.div
         role="group"
-        aria-label="התפלגות ההצעות לפי מצב"
+        aria-labelledby={labelId}
         className="flex h-6 origin-right gap-1 overflow-hidden rounded-lg bg-ink/6"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
