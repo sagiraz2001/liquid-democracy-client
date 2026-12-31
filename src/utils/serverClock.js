@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 
 // The server decides whether a proposal is open, so countdowns must not trust the device's clock.
 let offset = 0
@@ -29,12 +29,14 @@ function subscribe(listener) {
   }
 }
 
-/** Whole seconds, so the value stays the same between two ticks. */
+/** Whole seconds, so all the countdowns change together. */
 function getCurrentSecond() {
   return Math.floor(getServerTime() / 1000) * 1000
 }
 
 /** The server's time, updated every second. */
 export function useServerNow() {
-  return useSyncExternalStore(subscribe, getCurrentSecond)
+  const [now, setNow] = useState(getCurrentSecond)
+  useEffect(() => subscribe(() => setNow(getCurrentSecond())), [])
+  return now
 }

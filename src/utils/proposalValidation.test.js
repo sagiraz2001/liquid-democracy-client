@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react'
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { TOPIC_LABELS, getTopicByLabel, getTopicLabel } from '../constants/proposals.js'
 import { DAY, formatDuration, toDateTimeInput } from './dateFormat.js'
@@ -5,7 +6,7 @@ import {
   CUSTOM_DURATION, DURATIONS, OPEN_LATER, OPEN_NOW, PROPOSAL_MESSAGES as M,
   cleanDescription, cleanTitle, toProposalRequest, validateDescription, validateProposalForm, validateTitle,
 } from './proposalValidation.js'
-import { getServerTime, syncServerClock } from './serverClock.js'
+import { getServerTime, syncServerClock, useServerNow } from './serverClock.js'
 
 const MINUTE = 60000
 // A whole minute, because the date fields have no seconds.
@@ -122,6 +123,17 @@ describe('time display', () => {
     [-5, '00:00:00'], [0, '00:00:00'], [999, '00:00:00'], [1000, '00:00:01'], [DAY - 1000, '23:59:59'],
     [DAY, 'יום'], [DAY + 3600000, 'יום ושעה'], [2 * DAY + 7200000, 'יומיים ושעתיים'], [3 * DAY + 4 * 3600000, '3 ימים ו־4 שעות'],
   ])('duration of %i ms', (length, text) => expect(formatDuration(length)).toBe(text))
+
+  it('renders without a React warning when a second passes in the middle of a render', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let now = NOW
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => { now += 1000; return now })
+    const { unmount } = renderHook(() => useServerNow())
+    unmount()
+    clock.mockRestore()
+    expect(consoleError).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
 
   it('follows the server clock when the device clock is wrong', () => {
     vi.useFakeTimers({ now: NOW })
