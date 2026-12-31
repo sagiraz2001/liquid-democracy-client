@@ -161,7 +161,8 @@ describe('dashboard', () => {
     const dialog = await screen.findByRole('dialog', { name: 'כרטיס איש צוות' })
     expect(within(dialog).getByText(USER.email)).toBeInTheDocument()
     expect(within(dialog).getByText(USER.department)).toBeInTheDocument()
-    expect(within(dialog).getByText(/HttpOnly/)).toBeInTheDocument()
+    expect(within(dialog).getByText('מחובר ומאובטח')).toBeInTheDocument()
+    expect(dialog).not.toHaveTextContent(/HttpOnly/i)
 
     await user.click(within(dialog).getByRole('button', { name: 'סגירה' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -182,8 +183,8 @@ describe('dashboard', () => {
     const { user } = renderApp('/')
     expect(await screen.findByRole('alert')).toHaveTextContent('השירות אינו זמין כרגע')
     isBroken = false
-    await user.click(screen.getByRole('button', { name: 'ניסיון נוסף' }))
+    await user.click(screen.getByRole('button', { name: 'טעינת הצוות מחדש' }))
     expect(await screen.findByText('sagi_noa_team')).toBeInTheDocument()
-    expect(screen.getByText('Noa Attali')).toBeInTheDocument()
+    expect(screen.getByText('Sagi Raz, Noa Attali')).toBeInTheDocument()
   })
 })

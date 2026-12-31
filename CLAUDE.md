@@ -14,13 +14,15 @@ Applies to **every** agent working in this repo, Sagi's and Noa's alike. This fi
 
 A feature branch is **not done** until this file matches the code.
 
+**Mobile readiness (permanent):** at the end of EVERY feature stage (until React Native is implemented), review what changed and append any new React Native considerations to [docs/mobile-readiness.md](docs/mobile-readiness.md): documentation only. Do not build physical mobile infrastructure until explicitly instructed.
+
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation, test suite (992 tests in 11 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix and the login test plan (FE-01 to FE-24)) |
-| Next | Phase 2: proposals and voting. Build only what the contract marks `[IMPLEMENTED]` |
-| Routes | `/login`, `/register` (guests only); `/` dashboard (protected); any other path redirects to `/` |
-| UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `DropdownSelect`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
-| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useAuthForm()` from `src/hooks/useAuthForm.js` (values, touched fields, errors, submit lock) |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. Test suite: 1161 tests in 14 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys and the proposals test plan (PFE-01 to PFE-20) |
+| Next | Voting. Build only what the contract marks `[IMPLEMENTED]` |
+| Routes | `/login`, `/register` (guests only); `/` dashboard with `?status=` and `?topic=` filters, `/proposals/new`, `/proposals/:id` (protected); any other path redirects to `/` |
+| UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
+| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useForm()` (values, touched fields, errors, submit lock) and `useLiveData()` (loading, quiet refresh, retry) from `src/hooks/`; `useServerNow()` from `src/utils/serverClock.js` |
 
 ## 1. Source of Truth & Sync
 
@@ -58,15 +60,18 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | --- | --- |
 | `src/main.jsx`, `src/App.jsx` | Entry point; providers, routes and page transitions |
 | `src/style.css` | Tailwind import, design tokens (`@theme`), `glass` / `glass-dark` / `flight-deck` utilities |
-| `src/api/apiClient.js` | Every server call (`authApi`, `teamApi`) and `ApiError` |
+| `src/api/apiClient.js` | Every server call (`authApi`, `teamApi`, `proposalsApi`) and `ApiError` |
 | `src/context/AuthContext.jsx` | Logged-in user: `user`, `isInitializing`, `initError`, `login`, `register`, `logout`, `refreshUser` |
-| `src/constants/` | Brand name and logo path; error codes with Hebrew messages; departments |
-| `src/hooks/` | `useAuthForm`, shared by the login and register forms |
+| `src/constants/` | Brand name and logo path; error codes with Hebrew messages; departments; proposal topics and statuses |
+| `src/hooks/` | `useForm`, shared by every form; `useLiveData`, for data that changes with time |
 | `public/airflow-logo.png` | The only logo file, used by `AirFlowEmblem` and as the favicon |
-| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation` |
+| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation`, `proposalValidation`, `serverClock`, `dateFormat` |
 | `src/components/ui/` | Reusable UI kit |
 | `src/components/layout/`, `routing/`, `brand/` | `AppShell`, `AuthLayout`; route guards; logo, interactive relay chart (`RelayDiagram`, `FlightCorridor`, `ChartLines`; its routes, nodes and texts live in `relayData.js`), Flight Deck panel |
 | `src/components/PasswordRequirements.jsx`, `CrewPassModal.jsx`, `RecaptchaNotice.jsx` | Shared pieces of the auth screens and the top bar |
+| `src/components/proposals/` | `StatusBar` (distribution bar and status filter), `ProposalCard`, `StatusBadge`, `Countdown`, `ProposalTimeline`, `PublishDialog` |
+| `src/components/TeamStrip.jsx` | Team name and members at the bottom of the dashboard (course requirement) |
+| `docs/mobile-readiness.md` | What a future React Native app must handle. Documentation only |
 | `src/pages/` | One component per screen |
 | `src/test/` | Test setup, app-wide tests, and the fake server in `helpers.jsx`. Other tests sit beside their file as `*.test.js(x)` |
 
@@ -91,6 +96,10 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | Base URL, `credentials: 'include'`, timeout, error and session-expiry handling (native `fetch`) | `src/api/apiClient.js` |
 | Server error codes and their Hebrew messages | `src/constants/errorCodes.js`, matching the contract's `[IMPLEMENTED]` codes |
 | Field rules and their Hebrew messages | `src/utils/authValidation.js`: may be stricter than the server, never looser |
+| Proposal rules and their Hebrew messages | `src/utils/proposalValidation.js`: same limits as the server's `ProposalService` |
+| Topics, statuses and their Hebrew names | `src/constants/proposals.js`, matching section 5 of the contract |
+| The server's time | `src/utils/serverClock.js`, set by `apiClient` from every `serverTime` |
+| Dashboard filters | The address (`?status=`, `?topic=`) |
 | Relay diagram routes, nodes and Hebrew texts | `src/components/brand/relayData.js` |
 | Brand name and logo path | `src/constants/brand.js` (`index.html` repeats them, because it is static) |
 | Logged-in user state | `src/context/AuthContext.jsx`, loaded from `GET /auth/me` |
@@ -101,6 +110,13 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - **`/auth/me` runs once per page load**, and again only when another tab reports a login or logout (`BroadcastChannel`), when Back restores the page from memory, or when a logged-in user returns to the tab (at most every 30 seconds). Never tie it to `focus`: that flooded the server with 401s. Every check, login and logout is numbered, and an answer older than the last one applied is ignored. Page keys include `user.id`, so no state passes from one user to another.
 - If logout cannot reach the server, keep the user logged in and say so: the cookie is still valid.
 - Never copy derived values into `useState`. Compute them during render from the one state that owns the data (for example, a filtered list from `proposals` + `filter`).
+
+**Proposals**
+- **Status comes only from the server.** Countdowns use `useServerNow()`, never `Date.now()`. When one ends, `useLiveData` asks the server again; it also refreshes once a minute, and never while the tab is hidden.
+- Leave an unused filter out of the request: the server rejects an empty `status` or `topic`. Unknown filters in the address mean "all". Never re-sort the server's list.
+- **A published proposal never changes:** no edit, delete or early-close button. Publishing always goes through `PublishDialog`. When no answer arrives, it warns that the proposal may already exist, because a second try could publish it twice.
+- Send only `title`, `description`, `topic`, `openNow`, `opensAt`, `closesAt`. Times are shown in the device's time zone and sent as UTC. "Open now" sends no time.
+- Until voting exists, `ProposalPage` says so. Never show sample votes or results.
 
 **Security & XSS (mandatory)**
 - **Never** use `dangerouslySetInnerHTML` or `innerHTML`, or inject HTML or scripts from user or API data. Render it as plain JSX text, which React escapes.
@@ -122,7 +138,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Google's own script writes a `_grecaptcha` entry to `localStorage`. Our code writes nothing there.
 
 **API calls**
-- Failures use HTTP 4xx/5xx, but `/get-system-info` reports codes `1` and `2` with HTTP 200, so `apiClient` checks both the status and `success`. Every failure becomes an `ApiError` whose `message` is Hebrew and safe to show. Payload fields are top-level, with no inner `data` wrapper.
+- Failures use HTTP 4xx/5xx, but `/get-system-info` reports codes `1` and `2` with HTTP 200, so `apiClient` checks both the status and `success`. Every failure becomes an `ApiError` whose `message` is Hebrew and safe to show. Payload fields are top-level, with no inner `data` wrapper. The server's own `message` is shown only for code `3`, where the contract defines it as Hebrew text for the user; `/proposals` has its own texts for codes `3`, `7` and `9` (`PROPOSAL_ERROR_MESSAGES`).
 - Never show raw codes, English errors or internal details (database, schema) to users. Forms show only the message of an `ApiError`; any other exception becomes the general message.
 - Every request-driven view handles loading, empty, error and success states.
 
@@ -174,7 +190,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Use logical CSS properties (`margin-inline-start`, not `margin-left`). Wrap names, emails and mixed-direction text in `<bdi>`. Logical margins follow the element's **own** `dir`, so avoid them on `dir="ltr"` elements.
 - Use semantic HTML, real labels, visible focus and full keyboard access. Respect `prefers-reduced-motion`.
 
-**Every open proposal screen shows at a glance:**
+**Every open proposal screen shows at a glance** (once voting is implemented)**:**
 1. **My Vote Status:** voted personally, counted through delegation, or uncounted. If uncounted, say **why** and **what the user can do**.
 2. **Live Results Board:** direct votes vs. total counted including delegations vs. uncounted, updating without a manual refresh.
 3. **Live event feed** during simulation: readable at speed and clearly badged as simulation mode.

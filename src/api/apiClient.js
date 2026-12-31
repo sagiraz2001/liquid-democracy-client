@@ -1,4 +1,5 @@
-import { ERROR_CODES, NETWORK_ERROR_MESSAGE, getErrorMessage } from '../constants/errorCodes.js'
+import { ERROR_CODES, NETWORK_ERROR_MESSAGE, PROPOSAL_ERROR_MESSAGES, getErrorMessage } from '../constants/errorCodes.js'
+import { syncServerClock } from '../utils/serverClock.js'
 
 const TIMEOUT_MS = 15000
 
@@ -18,7 +19,8 @@ export function setSessionExpiredHandler(handler) {
   handleSessionExpired = handler
 }
 
-async function request(method, path, body) {
+/** `messages` can replace the general Hebrew message of an error code where a clearer one is needed. */
+async function request(method, path, body, messages = {}) {
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
   const options = {
     method,
@@ -42,6 +44,7 @@ async function request(method, path, body) {
   // Some failures (such as a rejected CORS origin) are not JSON.
   const data = await response.json().catch(() => null)
   if (response.ok && data?.success) {
+    if (data.serverTime) syncServerClock(data.serverTime)
     return data
   }
 
@@ -52,15 +55,22 @@ async function request(method, path, body) {
   if (code === ERROR_CODES.INVALID_TOKEN && path !== '/auth/me') {
     handleSessionExpired?.()
   }
-  throw new ApiError(code, getErrorMessage(code))
+  // The contract's `message` explains exactly which value was rejected, in Hebrew.
+  const serverMessage = code === ERROR_CODES.VALIDATION_FAILED && data?.message
+  throw new ApiError(code, serverMessage || messages[code] || getErrorMessage(code))
+}
+
+/** A "success" without the data it promises is an error, so a page never works with missing values. */
+function requireData(isComplete) {
+  if (!isComplete) {
+    throw new ApiError(ERROR_CODES.INTERNAL, getErrorMessage(ERROR_CODES.INTERNAL))
+  }
 }
 
 /** Returns the user. A "success" without one is an error, so nobody is logged in by mistake. */
 async function requestUser(method, path, body) {
   const { user } = await request(method, path, body)
-  if (!user) {
-    throw new ApiError(ERROR_CODES.INTERNAL, getErrorMessage(ERROR_CODES.INTERNAL))
-  }
+  requireData(user)
   return user
 }
 
@@ -74,4 +84,25 @@ export const authApi = {
 export const teamApi = {
   systemInfo: () => request('GET', '/get-system-info'),
   members: () => request('GET', '/get-team-members'),
+}
+
+async function requestProposal(method, path, body) {
+  const { proposal } = await request(method, path, body, PROPOSAL_ERROR_MESSAGES)
+  requireData(proposal)
+  return proposal
+}
+
+export const proposalsApi = {
+  /** Without a filter the parameter is left out: the server rejects an empty one. */
+  list: async ({ status, topic } = {}) => {
+    const params = new URLSearchParams()
+    if (status) params.set('status', status)
+    if (topic) params.set('topic', topic)
+    const query = params.size ? `?${params}` : ''
+    const { proposals, counts } = await request('GET', `/proposals${query}`)
+    requireData(Array.isArray(proposals) && counts)
+    return { proposals, counts }
+  },
+  get: (id) => requestProposal('GET', `/proposals/${encodeURIComponent(id)}`),
+  publish: (details) => requestProposal('POST', '/proposals', details),
 }

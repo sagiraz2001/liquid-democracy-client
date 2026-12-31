@@ -4,15 +4,19 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
 import FieldMark from './FieldMark.jsx'
+import FieldMessage from './FieldMessage.jsx'
 import { springs } from './MotionPrimitives.jsx'
 
 /**
  * Accessible replacement for the native select element. `options` is a list of strings.
- * `hint` is a short explanation beside the label.
+ * `hint` is a short explanation beside the label, and `help` an optional <HelpTip>.
+ * With `error` ('' when valid) the space for its message is always reserved. `onBlur` is called when
+ * the list closes without a choice. `name` lets a form focus the field.
  * Focus stays on the list, and `activeIndex` marks the option the keyboard is on.
  */
 export default function DropdownSelect({
   label, hint, icon: Icon, options, value, onChange, placeholder, isValid = false, className,
+  name, error, onBlur, help,
 }) {
   const id = useId()
   const listRef = useRef(null)
@@ -22,6 +26,8 @@ export default function DropdownSelect({
   function handleOpenChange(open) {
     if (open) {
       setActiveIndex(Math.max(0, options.indexOf(value)))
+    } else {
+      onBlur?.()
     }
     setIsOpen(open)
   }
@@ -43,7 +49,7 @@ export default function DropdownSelect({
     else if (event.key === 'Home') moveTo(0)
     else if (event.key === 'End') moveTo(lastIndex)
     else if (event.key === 'Enter' || event.key === ' ') choose(options[activeIndex])
-    else if (event.key === 'Tab') setIsOpen(false)
+    else if (event.key === 'Tab') handleOpenChange(false)
     else return // Other keys, including Escape, keep their normal behaviour (Radix closes on Escape).
     event.preventDefault()
   }
@@ -58,27 +64,33 @@ export default function DropdownSelect({
   return (
     <div className={className}>
       <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-        <span id={`${id}-label`} className="font-medium">{label}</span>
+        <span className="flex items-center gap-1.5">
+          <span id={`${id}-label`} className="font-medium">{label}</span>
+          {help}
+        </span>
         {hint && <span id={`${id}-hint`} className="text-xs text-ink-muted">{hint}</span>}
       </div>
       <Popover.Root open={isOpen} onOpenChange={handleOpenChange}>
         <Popover.Trigger
           aria-haspopup="listbox"
           aria-labelledby={`${id}-label ${id}-value`}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-describedby={[hint && `${id}-hint`, error && `${id}-message`].filter(Boolean).join(' ') || undefined}
+          aria-invalid={error ? true : undefined}
+          name={name}
           onKeyDown={handleTriggerKeyDown}
           className={cn(
             'flex h-12 w-full short:h-11 items-center gap-3 rounded-xl border border-field bg-porcelain px-3.5 text-start',
             'transition-[border-color] duration-200 hover:border-ink/70 focus-visible:outline-none',
             'focus-visible:border-sky focus-visible:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
             'data-[state=open]:border-sky data-[state=open]:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
+            error && 'border-crimson hover:border-crimson',
           )}
         >
           {Icon && <Icon aria-hidden="true" className="size-4.5 shrink-0 text-ink-muted" />}
           <span id={`${id}-value`} className={cn('flex-1 truncate', !value && 'text-ink-muted')}>
             {value || placeholder}
           </span>
-          <FieldMark status={isValid && 'valid'} />
+          <FieldMark status={error ? 'invalid' : isValid && 'valid'} />
           <motion.span aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={springs.panel}>
             <ChevronDown className="size-4.5 text-ink-muted" />
           </motion.span>
@@ -144,6 +156,7 @@ export default function DropdownSelect({
           )}
         </AnimatePresence>
       </Popover.Root>
+      {error !== undefined && <FieldMessage id={`${id}-message`} error={error} />}
     </div>
   )
 }

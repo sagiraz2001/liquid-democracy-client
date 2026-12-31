@@ -6,13 +6,13 @@ import SubmitButton from '../components/ui/SubmitButton.jsx'
 import { EMAIL_PLACEHOLDER } from '../constants/brand.js'
 import { ERROR_CODES, getErrorMessage } from '../constants/errorCodes.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import { useAuthForm } from '../hooks/useAuthForm.js'
+import { useForm } from '../hooks/useForm.js'
 import { validateLoginForm } from '../utils/authValidation.js'
 import { getCaptchaToken } from '../utils/recaptcha.js'
 
 export default function LoginPage() {
   const { login } = useAuth()
-  const { getFieldProps, handleSubmit, serverError, isSubmitting } = useAuthForm({
+  const { getFieldProps, handleSubmit, serverError, isSubmitting } = useForm({
     initialValues: { email: '', password: '' },
     validate: validateLoginForm,
     submit: sendLogin,

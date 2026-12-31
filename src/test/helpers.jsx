@@ -13,6 +13,29 @@ export function reply(status, body) {
 export const ok = (payload = {}) => reply(200, { success: true, errorCode: null, ...payload })
 export const fail = (status, errorCode) => reply(status, { success: false, errorCode })
 
+/** One proposal as the server sends it. Times are given in milliseconds from now. */
+export function makeProposal({ opensIn = -3600000, closesIn = 3600000, ...fields } = {}) {
+  const at = (offset) => new Date(Date.now() + offset).toISOString()
+  const status = opensIn > 0 ? 'SCHEDULED' : closesIn > 0 ? 'OPEN' : 'CLOSED'
+  return {
+    id: 1, title: 'הארכת המנוחה בין טיסות', description: 'הצעה להאריך את זמן המנוחה בין טיסות לילה.',
+    topic: 'SAFETY', status, createdByName: 'נועה כהן', createdByDepartment: 'תחזוקה', isMine: false,
+    opensAt: at(opensIn), closesAt: at(closesIn), createdAt: at(Math.min(opensIn, 0) - 60000), ...fields,
+  }
+}
+
+/** The answer of GET /proposals: filters like the server, and counts everything. */
+export function listReply(proposals, url = 'http://localhost/') {
+  const { searchParams } = new URL(url)
+  const matches = (field) => (proposal) => !searchParams.has(field) || proposal[field] === searchParams.get(field)
+  const count = (status) => proposals.filter((proposal) => proposal.status === status).length
+  return ok({
+    proposals: proposals.filter(matches('status')).filter(matches('topic')),
+    counts: { open: count('OPEN'), scheduled: count('SCHEDULED'), closed: count('CLOSED'), total: proposals.length },
+    serverTime: new Date().toISOString(),
+  })
+}
+
 /** Fake server. `overrides` maps a path to a function that returns a Response or a Promise of one. */
 export function mockServer(overrides = {}) {
   const routes = {
@@ -22,9 +45,10 @@ export function mockServer(overrides = {}) {
     '/auth/logout': () => ok(),
     '/get-system-info': () => ok({ teamName: 'sagi_noa_team' }),
     '/get-team-members': () => ok({ teamMembers: ['Sagi Raz', 'Noa Attali'] }),
+    '/proposals': () => listReply([]),
     ...overrides,
   }
-  const fetchMock = vi.fn(async (url) => routes[new URL(url).pathname]())
+  const fetchMock = vi.fn(async (url, options) => routes[new URL(url).pathname](options, url))
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -92,6 +116,7 @@ export function mockAccountServer(accounts = {}) {
     },
     '/get-system-info': () => ok({ teamName: 'sagi_noa_team' }),
     '/get-team-members': () => ok({ teamMembers: ['Sagi Raz', 'Noa Attali'] }),
+    '/proposals': () => listReply([]),
   }
   const server = vi.fn(async (url, options) => answer[new URL(url).pathname](options))
   vi.stubGlobal('fetch', server)

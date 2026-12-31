@@ -8,7 +8,7 @@ import SubmitButton from '../components/ui/SubmitButton.jsx'
 import { EMAIL_PLACEHOLDER } from '../constants/brand.js'
 import { DEPARTMENTS, NO_DEPARTMENT, OTHER_DEPARTMENT } from '../constants/departments.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import { useAuthForm } from '../hooks/useAuthForm.js'
+import { useForm } from '../hooks/useForm.js'
 import { validateConfirmPassword, validateRegisterForm } from '../utils/authValidation.js'
 import { getCaptchaToken } from '../utils/recaptcha.js'
 
@@ -18,7 +18,7 @@ const EMPTY_FORM = {
 
 export default function RegisterPage() {
   const { register } = useAuth()
-  const { values, changeValues, setFieldTouched, getFieldProps, handleSubmit, serverError, isSubmitting } = useAuthForm({
+  const { values, changeValues, setFieldTouched, getFieldProps, handleSubmit, serverError, isSubmitting } = useForm({
     initialValues: EMPTY_FORM,
     validate: validateRegisterForm,
     submit: sendRegister,

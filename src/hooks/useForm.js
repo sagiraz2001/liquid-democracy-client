@@ -4,11 +4,11 @@ import { ERROR_CODES, getErrorMessage } from '../constants/errorCodes.js'
 import { getFirstInvalidField } from '../utils/authValidation.js'
 
 /**
- * Shared behaviour of the login and register forms.
+ * Shared behaviour of every form: login, register and new proposal.
  * `validate(values)` returns one message per field ('' = valid). `submit(values)` sends the
  * request, and may throw an ApiError whose message is shown below the button.
  */
-export function useAuthForm({ initialValues, validate, submit }) {
+export function useForm({ initialValues, validate, submit }) {
   const [values, setValues] = useState(initialValues)
   const [touched, setTouched] = useState({})
   const [serverError, setServerError] = useState('')
