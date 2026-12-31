@@ -18,7 +18,7 @@ A feature branch is **not done** until this file matches the code.
 
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. Test suite: 1226 tests in 15 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20) and the navigation test plan (NAV-01 to NAV-10) |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. Test suite: 1231 tests in 15 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20) and the navigation test plan (NAV-01 to NAV-10) |
 | Next | Voting. Build only what the contract marks `[IMPLEMENTED]` |
 | Routes | `/login`, `/register` (guests only); `/` dashboard with `?status=` and `?topic=` filters, `/proposals/new`, `/proposals/:id` (protected); any other path redirects to `/` |
 | UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
@@ -70,7 +70,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | `src/components/ui/` | Reusable UI kit |
 | `src/components/layout/`, `routing/`, `brand/` | `AppShell`, `AuthLayout`; route guards; logo, interactive relay chart (`RelayDiagram`, `FlightCorridor`, `ChartLines`; its routes, nodes and texts live in `relayData.js`), Flight Deck panel |
 | `src/components/PasswordRequirements.jsx`, `CrewPassModal.jsx`, `RecaptchaNotice.jsx` | Shared pieces of the auth screens and the top bar |
-| `src/components/proposals/` | `StatusBar` (distribution bar and status filter), `ProposalCard`, `StatusBadge`, `Countdown`, `ProposalTimeline`, `PublishDialog` |
+| `src/components/proposals/` | `StatusBar` (distribution bar and status filter), `ProposalCard`, `AuthorLine` (the one way to show who published), `StatusBadge`, `Countdown`, `ProposalTimeline`, `PublishDialog` |
 | `src/components/TeamStrip.jsx` | Team name and members at the bottom of the dashboard (course requirement) |
 | `docs/mobile-readiness.md` | What a future React Native app must handle. Documentation only |
 | `src/pages/` | One component per screen |

@@ -118,7 +118,7 @@ describe('A. Dashboard', () => {
   it('PFE-04 shows counts and percentages on hover, and filters by a click', async () => {
     serve()
     const { user } = renderApp('/')
-    const bar = await screen.findByRole('group', { name: 'התפלגות ההצעות לפי מצב' })
+    const bar = await screen.findByRole('group', { name: 'התפלגות הצעות' })
     const segments = within(bar).getAllByRole('button')
     expect(segments.map((segment) => segment.getAttribute('aria-label'))).toEqual([
       'פתוחות: 3 מתוך 5 (60%)', 'מתוכננות: 1 מתוך 5 (20%)', 'סגורות: 1 מתוך 5 (20%)',
@@ -133,7 +133,7 @@ describe('A. Dashboard', () => {
   it('PFE-04 stays clean with no proposals at all', async () => {
     serve({ '/proposals': () => listReply([]) })
     renderApp('/')
-    const bar = await screen.findByRole('group', { name: 'התפלגות ההצעות לפי מצב' })
+    const bar = await screen.findByRole('group', { name: 'התפלגות הצעות' })
     expect(within(bar).queryAllByRole('button')).toEqual([])
     expect(screen.getByRole('button', { name: 'הכול 0' })).toBeInTheDocument()
     expect(document.body.innerHTML).not.toMatch(/NaN|Infinity|undefined/)

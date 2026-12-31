@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowRight, Lock, Vote } from 'lucide-react'
 import { proposalsApi } from '../api/apiClient.js'
+import AuthorLine from '../components/proposals/AuthorLine.jsx'
 import ProposalTimeline from '../components/proposals/ProposalTimeline.jsx'
 import StatusBadge from '../components/proposals/StatusBadge.jsx'
 import Alert from '../components/ui/Alert.jsx'
@@ -50,10 +51,7 @@ function ProposalDetails({ proposal }) {
           {isMine && <Badge className="border-ink bg-ink text-white">ההצעה שלי</Badge>}
         </div>
         <h1 className="mt-4 text-[clamp(1.6rem,3vw,2.25rem)] leading-tight font-semibold text-balance"><bdi>{title}</bdi></h1>
-        <p className="mt-2 text-ink-muted">
-          הוצעה על ידי <bdi className="font-medium text-ink">{createdByName}</bdi>
-          {createdByDepartment && <>, <bdi>{createdByDepartment}</bdi></>}
-        </p>
+        <AuthorLine name={createdByName} department={createdByDepartment} className="mt-2" />
         <p className="mt-6 max-w-[70ch] text-lg leading-relaxed wrap-anywhere whitespace-pre-line">{description}</p>
       </Card>
 
