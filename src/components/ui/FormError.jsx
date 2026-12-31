@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { TRANSITIONS } from '../../motion/tokens.js'
 import Alert from './Alert.jsx'
 
 /** Server error of a whole form. Place it after the submit button, so the button never moves. */
@@ -19,7 +20,7 @@ export default function FormError({ message }) {
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          transition={TRANSITIONS.panel}
         >
           <Alert>{message}</Alert>
         </motion.div>

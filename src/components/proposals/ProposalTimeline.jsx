@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
+import { TRANSITIONS } from '../../motion/tokens.js'
 import { cn } from '../../utils/cn.js'
 import { formatDateTime } from '../../utils/dateFormat.js'
 import { useServerNow } from '../../utils/serverClock.js'
@@ -25,7 +26,7 @@ function ElapsedBar({ opensAt, closesAt }) {
           className="h-full origin-right bg-emerald"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: elapsed }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          transition={TRANSITIONS.draw}
         />
       </div>
       <p className="mt-1.5 text-sm text-ink-muted">עברו <span className="tabular-nums">{percent}%</span> מזמן ההצבעה</p>

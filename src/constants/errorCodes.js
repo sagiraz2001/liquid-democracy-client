@@ -10,6 +10,10 @@ export const ERROR_CODES = {
   INVALID_TOKEN: 8,
   NOT_FOUND: 9,
   INTERNAL: 10,
+  VOTING_NOT_STARTED: 11,
+  VOTING_ENDED: 12,
+  TOO_MANY_VOTES: 13,
+  TOO_MANY_STREAMS: 14,
 }
 
 const ERROR_MESSAGES = {
@@ -23,7 +27,17 @@ const ERROR_MESSAGES = {
   [ERROR_CODES.INVALID_TOKEN]: 'פג תוקף החיבור — נא להתחבר מחדש.',
   [ERROR_CODES.NOT_FOUND]: 'המשאב המבוקש לא נמצא.',
   [ERROR_CODES.INTERNAL]: 'שגיאת שרת בלתי צפויה, נא לנסות שוב.',
+  [ERROR_CODES.VOTING_NOT_STARTED]: 'ההצבעה טרם נפתחה.',
+  [ERROR_CODES.VOTING_ENDED]: 'מועד ההצבעה הסתיים ולא ניתן לשנות את הקול.',
+  [ERROR_CODES.TOO_MANY_VOTES]: 'יותר מדי שינויי הצבעה. נסו שוב בעוד דקה.',
+  [ERROR_CODES.TOO_MANY_STREAMS]: 'יותר מדי חלונות פתוחים. סגרו חלון ונסו שוב.',
 }
+
+/** Where the contract promises a Hebrew `message` for the user. */
+export const CODES_WITH_SERVER_MESSAGE = [
+  ERROR_CODES.VALIDATION_FAILED, ERROR_CODES.VOTING_NOT_STARTED, ERROR_CODES.VOTING_ENDED,
+  ERROR_CODES.TOO_MANY_VOTES, ERROR_CODES.TOO_MANY_STREAMS,
+]
 
 // The general texts of these codes talk about logging in, or about no specific thing.
 export const PROPOSAL_ERROR_MESSAGES = {
@@ -31,6 +45,19 @@ export const PROPOSAL_ERROR_MESSAGES = {
   [ERROR_CODES.TOO_MANY_ATTEMPTS]: 'פורסמו כמה הצעות בזמן קצר. נא להמתין דקה ולפרסם שוב.',
   [ERROR_CODES.NOT_FOUND]: 'ההצעה לא נמצאה.',
 }
+
+const VOTE_FAILED_MESSAGE = 'הבחירה לא נשמרה בגלל תקלה בשרת. נסו שוב בעוד רגע.'
+
+// Voting is always answered in words about voting.
+export const VOTE_ERROR_MESSAGES = {
+  [ERROR_CODES.DATABASE]: VOTE_FAILED_MESSAGE,
+  [ERROR_CODES.INTERNAL]: VOTE_FAILED_MESSAGE,
+  [ERROR_CODES.VALIDATION_FAILED]: 'השרת לא קיבל את הבחירה. נסו שוב.',
+  [ERROR_CODES.TOO_MANY_ATTEMPTS]: ERROR_MESSAGES[ERROR_CODES.TOO_MANY_VOTES], // From a proxy, without our code
+  [ERROR_CODES.NOT_FOUND]: 'ההצעה לא נמצאה.',
+}
+
+export const VOTE_NETWORK_ERROR_MESSAGE = 'לא התקבלה תשובה מהשרת, וייתכן שהבחירה לא נשמרה. בדקו את החיבור ונסו שוב.'
 
 export const NETWORK_ERROR_MESSAGE = 'אין חיבור לשרת. נא לבדוק שהשרת פועל ולנסות שוב.'
 

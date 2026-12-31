@@ -1,21 +1,23 @@
 import { motion } from 'framer-motion'
 import { LoaderCircle } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
-import { springs } from './MotionPrimitives.jsx'
+import { CONTROL_CLASS, IDLE_CLASS, SOLID_CLASS } from './controlStyles.js'
+import { TRANSITIONS } from '../../motion/tokens.js'
 
 const VARIANTS = {
-  primary: 'bg-ink text-white hover:bg-cockpit-soft shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_10px_22px_-12px_rgb(9_26_50/0.7)]',
+  primary: cn(CONTROL_CLASS, SOLID_CLASS),
   glass: 'glass text-ink hover:bg-white/90',
-  secondary: 'border border-hairline bg-porcelain text-ink hover:border-ink/35',
-  ghost: 'text-ink-muted hover:bg-ink/6 hover:text-ink',
-  danger: 'bg-crimson-ink text-white hover:bg-crimson',
+  secondary: cn(CONTROL_CLASS, IDLE_CLASS),
+  ghost: 'text-ink-muted hover:bg-ink/7 hover:text-ink',
+  ghostRose: 'text-ink-muted hover:bg-rose/8 hover:text-rose', // Leaving, or cancelling something of the member's own.
+  danger: cn(CONTROL_CLASS, 'border-crimson-ink bg-crimson-ink text-white not-disabled:hover:bg-crimson'),
 }
 
-const BASE_CLASS = 'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-colors duration-150'
+const BASE_CLASS = 'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-colors duration-160'
 
 /** For a <Link> that looks like a button. */
 export function getButtonClass(variant = 'primary', className) {
-  return cn(BASE_CLASS, VARIANTS[variant], className)
+  return cn(BASE_CLASS, 'transition-[color,background-color,border-color,box-shadow,scale] active:scale-[0.985] motion-reduce:active:scale-100', VARIANTS[variant], className)
 }
 
 /** Extra props (such as aria-label, or those Radix adds) go to the <button>. */
@@ -28,8 +30,8 @@ export default function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      whileTap={isDisabled ? undefined : { scale: 0.975 }}
-      transition={springs.press}
+      whileTap={isDisabled ? undefined : { scale: 0.985 }}
+      transition={TRANSITIONS.tap}
       className={cn(
         BASE_CLASS,
         'disabled:cursor-not-allowed',
@@ -40,7 +42,7 @@ export default function Button({
       {...props}
     >
       {loading && (
-        <motion.span aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.14 }}>
+        <motion.span aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={TRANSITIONS.readout}>
           <LoaderCircle className="size-4.5 animate-spin" />
         </motion.span>
       )}

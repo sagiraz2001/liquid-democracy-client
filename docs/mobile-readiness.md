@@ -28,6 +28,9 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 | `src/api/apiClient.js` | Reuse, with changes | See section 3 |
 | `src/hooks/useForm.js` | Replace | It reads `event.target.value` and focuses fields through the HTML form |
 | `src/hooks/useLiveData.js` | Reuse, with changes | Replace `document.visibilityState` with `AppState` |
+| `src/hooks/useVote.js`, `src/utils/results.js` | Reuse | Plain React and plain arithmetic |
+| `src/hooks/useProposalStream.js` | Reuse, with changes | See section 5: `EventSource` and `visibilitychange` |
+| `src/constants/votes.js`, `src/motion/tokens.js` | Reuse | In `VOTES`, replace the Tailwind class names with colors |
 | `src/utils/safeRedirect.js` | Replace | It checks web addresses, and no web screen uses it today: login always leads to the dashboard. Deep links need their own list of allowed screens |
 
 ## 3. Stage 1: login and session
@@ -55,10 +58,25 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 - **Small targets:** a bar segment can be 24px wide, which is enough for a mouse. On a phone the filter buttons (44px) are the main control.
 - **Opening a link in a new tab** (after a failed publish) has no equivalent; open the list as a screen above the form.
 
-## 5. History
+## 5. Stage 3: voting and live results
+
+- **Live connection:** React Native has no `EventSource`. Use a polyfill that supports custom headers, or ask `GET /proposals/{id}` every few seconds. The web page already works without the connection (every 10 seconds), so only `useProposalStream` changes. **Decide.**
+- **Background:** pause the connection or the polling when `AppState` leaves `active`. On return, load the proposal first and connect only if it is still open, as the web does with `visibilitychange`. The server allows 5 streams per user, so a forgotten one matters.
+- **Older answers:** keep `applyResult` and `getNewestProposal`. Answers arrive out of order more often on a mobile network, and `serverTime` decides which one is newer.
+- **Voting on a weak network:** a double tap must send one request, so keep the lock of `useVote`. When no answer arrives, the vote may still have been saved. Repeating it is safe, because the server keeps one vote per member.
+- **Results chart:** the ring is plain SVG, so `react-native-svg` can draw the same arcs from `getArcs`. A finger has no hover: a tap selects a slice, and a tap elsewhere clears it, as the web already does. The rows of the table are larger targets than a thin slice.
+- **Motion:** the values in `src/motion/tokens.js` fit Reanimated (`withTiming` with `Easing.bezier`), and `LayoutAnimation` fits simple enter and exit changes. Animate the arcs with `useAnimatedProps`, from the old value and never from zero. Read the reduced-motion setting with `AccessibilityInfo.isReduceMotionEnabled()`.
+- **Numbers:** `tabular-nums` becomes `fontVariant: ['tabular-nums']`.
+- **Screen readers:** the slices use `aria-label`, which becomes `accessibilityLabel`. The status strip uses `role="status"`, which becomes `accessibilityLiveRegion` on Android and an announcement on iOS.
+- **Clickable vs. read-only grammar on touch:** a phone has no hover and no cursor, so shape and elevation are the only cues. Keep the same split: flat, borderless `rounded-full` badges in a plain `View`, and bordered, slightly elevated `rounded-lg` / `rounded-xl` buttons in a `Pressable`, with opacity or scale feedback while pressed and a target of at least 44px (use `hitSlop` for small icons). Quiet actions show their surface only on hover on the web, so in an app they need a visible pressed state.
+- **Scroll-to-top equivalence:** `history.scrollRestoration` and `window.scrollTo` do not exist. Call `ScrollView.scrollTo({ y: 0, animated: false })` when a screen gets focus (`useFocusEffect`) or is refreshed. React Navigation's `useScrollToTop` adds the usual scroll when the active tab is tapped again; by itself it does nothing on focus.
+
+## 6. History
 
 | Stage | Date | Reviewed |
 | --- | --- | --- |
 | 1: login and session | 2026-12-31 | Retrospective review of `apiClient`, `AuthContext`, `recaptcha`, the forms, the route guards and the validation rules |
 | 2: proposals | 2026-12-31 | Dashboard, proposal page, new proposal, server clock and refresh |
 | Navigation after login and logout | 2026-12-31 | Route guards: always the clean dashboard |
+| 3: voting and live results | 2026-12-31 | Voting card, live connection, results ring, motion tokens |
+| 3: visual grammar and scroll position | 2026-12-31 | Badges, buttons, quiet actions, scroll to top |

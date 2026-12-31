@@ -37,6 +37,7 @@ function fillRegister(values) {
 
 /** The tab becomes visible again after the user was in another one. */
 async function returnToTab() {
+  await act(async () => {}) // The heading can appear a moment before React attaches the listener.
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
 }
 

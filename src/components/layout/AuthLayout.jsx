@@ -5,7 +5,8 @@ import { BRAND_NAME, BRAND_SUBTITLE } from '../../constants/brand.js'
 import AirFlowEmblem from '../brand/AirFlowEmblem.jsx'
 import FlightDeckPanel from '../brand/FlightDeckPanel.jsx'
 import RecaptchaNotice from '../RecaptchaNotice.jsx'
-import { FormTransition, springs } from '../ui/MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
+import { FormTransition } from '../ui/MotionPrimitives.jsx'
 import { cn } from '../../utils/cn.js'
 import { preloadRecaptcha } from '../../utils/recaptcha.js'
 
@@ -43,7 +44,7 @@ export default function AuthLayout() {
               aria-hidden="true"
               initial={false}
               animate={{ x: pathname === '/register' ? '-100%' : '0%' }}
-              transition={springs.glide}
+              transition={TRANSITIONS.status}
               className="absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-xl border border-white bg-white/80 shadow-[0_1px_4px_rgb(9_26_50/0.16)]"
             />
             {TABS.map((tab) => (
@@ -52,7 +53,7 @@ export default function AuthLayout() {
                 to={tab.path}
                 className={({ isActive }) => cn(
                   'relative grid h-11 place-items-center rounded-xl font-medium transition-colors',
-                  isActive ? 'text-ink' : 'text-ink-muted hover:text-ink',
+                  isActive ? 'text-ink' : 'text-ink-muted hover:bg-white/60 hover:text-ink',
                 )}
               >
                 {tab.label}

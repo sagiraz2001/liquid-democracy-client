@@ -76,7 +76,7 @@ export default function PublishDialog({ open, onOpenChange, summary, onPublish }
       </div>
       <FormError message={isUnknownResult ? 'לא התקבלה תשובה מהשרת, וייתכן שההצעה כבר פורסמה. כדאי לבדוק ברשימה לפני ניסיון נוסף.' : error?.message} />
       {isUnknownResult && (
-        <Link to="/" target="_blank" className="mt-3 inline-block font-medium text-sky-ink underline underline-offset-4">
+        <Link to="/" target="_blank" className="mt-3 inline-block font-medium text-sky-ink underline underline-offset-4 hover:text-ink hover:decoration-2">
           בדיקה ברשימת ההצעות (בלשונית חדשה)
         </Link>
       )}

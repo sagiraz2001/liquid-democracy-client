@@ -388,9 +388,10 @@ describe('C. Proposal page', () => {
     expect(document.querySelectorAll('main ol li svg')).toHaveLength(doneSteps)
     expect(screen.queryAllByRole('progressbar')).toHaveLength(status === 'פתוחה' ? 1 : 0)
 
-    expect(screen.getByText('ההצבעה באתר עדיין לא זמינה.')).toBeInTheDocument()
+    // Voting is the only thing to do here: no edit, delete or early close.
     const main = within(screen.getByRole('main'))
-    expect(main.queryAllByRole('button')).toEqual([])
+    const buttons = main.queryAllByRole('button').filter((button) => !button.ariaLabel?.startsWith('הסבר'))
+    expect(buttons.map((button) => button.textContent)).toEqual(status === 'פתוחה' ? ['בעד', 'נגד'] : [])
     expect(main.getAllByRole('link').map((link) => link.textContent)).toEqual(['חזרה להצעות'])
   })
 

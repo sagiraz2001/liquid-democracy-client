@@ -3,9 +3,10 @@ import * as Popover from '@radix-ui/react-popover'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
+import { CONTROL_CLASS, IDLE_CLASS } from './controlStyles.js'
 import FieldMark from './FieldMark.jsx'
 import FieldMessage from './FieldMessage.jsx'
-import { springs } from './MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
 
 /**
  * Accessible replacement for the native select element. `options` is a list of strings.
@@ -79,20 +80,20 @@ export default function DropdownSelect({
           name={name}
           onKeyDown={handleTriggerKeyDown}
           className={cn(
-            'flex h-12 w-full short:h-11 items-center gap-3 rounded-xl border border-field bg-porcelain px-3.5 text-start',
-            'transition-[border-color] duration-200 hover:border-ink/70 focus-visible:outline-none',
-            'focus-visible:border-sky focus-visible:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
+            CONTROL_CLASS,
+            IDLE_CLASS,
+            'group flex h-12 w-full short:h-11 items-center gap-3 rounded-xl border-field px-3.5 text-start not-disabled:hover:border-ink',
             'data-[state=open]:border-sky data-[state=open]:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
-            error && 'border-crimson hover:border-crimson',
+            error && 'border-crimson not-disabled:hover:border-crimson',
           )}
         >
-          {Icon && <Icon aria-hidden="true" className="size-4.5 shrink-0 text-ink-muted" />}
+          {Icon && <Icon aria-hidden="true" className="size-4.5 shrink-0 text-ink-muted transition-colors duration-160 group-hover:text-sky-ink" />}
           <span id={`${id}-value`} className={cn('flex-1 truncate', !value && 'text-ink-muted')}>
             {value || placeholder}
           </span>
           <FieldMark status={error ? 'invalid' : isValid && 'valid'} />
-          <motion.span aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={springs.panel}>
-            <ChevronDown className="size-4.5 text-ink-muted" />
+          <motion.span aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={TRANSITIONS.panel}>
+            <ChevronDown className="size-4.5 text-ink-muted transition-colors duration-160 group-hover:text-sky-ink" />
           </motion.span>
         </Popover.Trigger>
 
@@ -116,10 +117,10 @@ export default function DropdownSelect({
                 onKeyDown={handleListKeyDown}
               >
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.97, y: -6 }}
+                  initial={{ opacity: 0, scale: 0.96, y: -4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98, y: -4, transition: { duration: 0.12 } }}
-                  transition={springs.panel}
+                  transition={TRANSITIONS.popover}
                   style={{ transformOrigin: 'var(--radix-popover-content-transform-origin)' }}
                   className="glass z-50 max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) overflow-y-auto rounded-2xl p-1.5 outline-none"
                 >
@@ -142,7 +143,7 @@ export default function DropdownSelect({
                           aria-hidden="true"
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
-                          transition={springs.panel}
+                          transition={TRANSITIONS.panel}
                           className="text-sky-ink"
                         >
                           <Check className="size-4.5" />

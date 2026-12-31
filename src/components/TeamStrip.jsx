@@ -35,7 +35,7 @@ export default function TeamStrip() {
   }
   if (!team) {
     return (
-      <div role="status" className="h-14 animate-pulse rounded-2xl border border-hairline bg-porcelain motion-reduce:animate-none">
+      <div role="status" className="skeleton h-14 rounded-2xl border border-hairline">
         <span className="sr-only">טוענים את פרטי הצוות…</span>
       </div>
     )

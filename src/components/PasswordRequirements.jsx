@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { springs } from './ui/MotionPrimitives.jsx'
+import { TRANSITIONS } from '../motion/tokens.js'
 import { cn } from '../utils/cn.js'
 import { PASSWORD_REQUIREMENTS } from '../utils/authValidation.js'
 
@@ -14,8 +14,8 @@ export default function PasswordRequirements({ id, password, className }) {
           <li
             key={name}
             className={cn(
-              'flex items-center gap-1.5 rounded-full border py-1 ps-1.5 pe-2.5 text-xs font-medium transition-colors duration-200',
-              isDone ? 'border-emerald/35 bg-emerald/8 text-emerald-ink' : 'border-hairline bg-porcelain text-ink-muted',
+              'flex items-center cursor-default gap-1.5 rounded-full py-1.25 ps-1.5 pe-2.5 text-xs font-medium transition-colors duration-200',
+              isDone ? 'bg-emerald/7 text-emerald-ink' : 'bg-ink/6 text-ink-muted',
             )}
           >
             <span
@@ -25,7 +25,7 @@ export default function PasswordRequirements({ id, password, className }) {
                 isDone ? 'border-emerald-ink bg-emerald-ink text-white' : 'border-field',
               )}
             >
-              <motion.span initial={false} animate={{ scale: isDone ? 1 : 0 }} transition={springs.press}>
+              <motion.span initial={false} animate={{ scale: isDone ? 1 : 0 }} transition={TRANSITIONS.press}>
                 <Check className="size-2.5" strokeWidth={3.5} />
               </motion.span>
             </span>

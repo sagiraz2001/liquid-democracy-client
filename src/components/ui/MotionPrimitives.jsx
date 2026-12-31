@@ -1,19 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { EASE_FLUID, TRANSITIONS, getStaggerDelay } from '../../motion/tokens.js'
+import { cn } from '../../utils/cn.js'
 
-/** Shared springs. visualDuration is in seconds: everything settles within 180–280ms. */
-export const springs = {
-  press: { type: 'spring', visualDuration: 0.18, bounce: 0.2 },
-  panel: { type: 'spring', visualDuration: 0.24, bounce: 0.14 },
-  glide: { type: 'spring', visualDuration: 0.28, bounce: 0.1 },
-}
-
-/** Fades a page in. Give it a unique `key` per page. `instant` skips the entrance. */
+/** A page enters: a fade and 6 pixels up. Give it a unique `key` per page. `instant` skips the entrance. */
 export function PageTransition({ children, className, instant = false }) {
   return (
     <motion.div
       className={className}
-      initial={instant ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0, transition: springs.glide }}
+      initial={instant ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={TRANSITIONS.page}
     >
       {children}
     </motion.div>
@@ -26,7 +22,7 @@ export function FormTransition({ children }) {
     <motion.div
       className="will-change-[transform,opacity]"
       initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: EASE_FLUID } }}
       exit={{ opacity: 0, transition: { duration: 0.09, ease: 'easeIn' } }}
     >
       {children}
@@ -48,7 +44,7 @@ export function SmoothCollapse({ open, children }) {
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={TRANSITIONS.panel}
         >
           {children}
         </motion.div>
@@ -57,25 +53,41 @@ export function SmoothCollapse({ open, children }) {
   )
 }
 
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.045 } },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: springs.glide },
-}
-
-/** Children wrapped in StaggerItem enter one after another. */
-export function StaggerContainer({ children, className }) {
+/** One card out of several that enter one after another. `index` is its place, from 0. */
+export function StaggerItem({ index, children, className }) {
   return (
-    <motion.div className={className} variants={containerVariants} initial="hidden" animate="visible">
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ ...TRANSITIONS.page, delay: getStaggerDelay(index) }}
+    >
       {children}
     </motion.div>
   )
 }
 
-export function StaggerItem({ children, className }) {
-  return <motion.div className={className} variants={itemVariants}>{children}</motion.div>
+/**
+ * Cross-fades from one state to the next when `id` changes. The two share one grid cell, so the new one
+ * is in place from the start. `y` is how far the new one slides, in pixels. Without `animateFirst`, the first
+ * state and every motion component inside it appear at once.
+ */
+export function CrossFade({ id, y = 0, animateFirst = false, transition = TRANSITIONS.status, className, children }) {
+  return (
+    <div className={cn('grid', className)}>
+      <AnimatePresence initial={animateFirst}>
+        <motion.div
+          key={id}
+          className="col-start-1 row-start-1 min-w-0"
+          initial={{ opacity: 0, y }}
+          animate={{ opacity: 1, y: 0 }}
+          // The old state must not be clickable while it fades away.
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={transition}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
 }

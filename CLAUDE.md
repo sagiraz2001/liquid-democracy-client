@@ -18,11 +18,11 @@ A feature branch is **not done** until this file matches the code.
 
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. Test suite: 1231 tests in 15 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20) and the navigation test plan (NAV-01 to NAV-10) |
-| Next | Voting. Build only what the contract marks `[IMPLEMENTED]` |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. 3 (direct voting): personal vote card, live results ring, vote summaries on the dashboard, motion tokens. Test suite: 1328 tests in 18 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20), the navigation test plan (NAV-01 to NAV-10) and the voting test plan (VFE-01 to VFE-26) |
+| Next | Delegation. Build only what the contract marks `[IMPLEMENTED]` |
 | Routes | `/login`, `/register` (guests only); `/` dashboard with `?status=` and `?topic=` filters, `/proposals/new`, `/proposals/:id` (protected); any other path redirects to `/` |
-| UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
-| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useForm()` (values, touched fields, errors, submit lock) and `useLiveData()` (loading, quiet refresh, retry) from `src/hooks/`; `useServerNow()` from `src/utils/serverClock.js` |
+| UI components (`src/components/ui/`) | `Alert`, `AnimatedNumber`, `BackLink`, `Badge`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LoadingScreen`, `Modal`, `Skeleton`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerItem`, `CrossFade`) |
+| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useForm()` (values, touched fields, errors, submit lock) `useLiveData()` (loading, quiet refresh, retry, `update`), `useVote()` (vote, cancel, one request at a time) and `useProposalStream()` (live connection) from `src/hooks/`; `useServerNow()` from `src/utils/serverClock.js` |
 
 ## 1. Source of Truth & Sync
 
@@ -63,18 +63,20 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | `src/style.css` | Tailwind import, design tokens (`@theme`), `glass` / `glass-dark` / `flight-deck` utilities |
 | `src/api/apiClient.js` | Every server call (`authApi`, `teamApi`, `proposalsApi`) and `ApiError` |
 | `src/context/AuthContext.jsx` | Logged-in user: `user`, `isInitializing`, `initError`, `login`, `register`, `logout`, `refreshUser` |
-| `src/constants/` | Brand name and logo path; error codes with Hebrew messages; departments; proposal topics and statuses |
-| `src/hooks/` | `useForm`, shared by every form; `useLiveData`, for data that changes with time |
+| `src/constants/` | Brand name and logo path; error codes with Hebrew messages; departments; proposal topics and statuses; names and colors of the votes |
+| `src/motion/tokens.js` | Every duration, easing curve and stagger delay |
+| `src/hooks/` | `useForm`, shared by every form; `useLiveData`, for data that changes with time; `useVote`; `useProposalStream` |
 | `public/airflow-logo.png` | The only logo file, used by `AirFlowEmblem` and as the favicon |
-| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation`, `proposalValidation`, `serverClock`, `dateFormat` |
-| `src/components/ui/` | Reusable UI kit |
+| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation`, `proposalValidation`, `serverClock`, `dateFormat`, `results` (percentages, and which answer is newer) |
+| `src/components/ui/` | Reusable UI kit. `controlStyles.js` holds the one look of everything that can be pressed |
 | `src/components/layout/`, `routing/`, `brand/` | `AppShell`, `AuthLayout`; route guards; logo, interactive relay chart (`RelayDiagram`, `FlightCorridor`, `ChartLines`; its routes, nodes and texts live in `relayData.js`), Flight Deck panel |
 | `src/components/PasswordRequirements.jsx`, `CrewPassModal.jsx`, `RecaptchaNotice.jsx` | Shared pieces of the auth screens and the top bar |
-| `src/components/proposals/` | `StatusBar` (distribution bar and status filter), `ProposalCard`, `AuthorLine` (the one way to show who published), `StatusBadge`, `Countdown`, `ProposalTimeline`, `PublishDialog` |
+| `src/components/proposals/` | `StatusBar` (distribution bar and status filter), `ProposalCard`, `AuthorLine` (the one way to show who published), `StatusBadge`, `Countdown`, `ProposalTimeline`, `ProposalPageSkeleton`, `PublishDialog` |
+| `src/components/voting/` | `PersonalVoteCard` (`VoteStatusStrip`, `VoteButton`), `LiveResultsCard` (`ResultsDonutChart`, `ResultsTable`), and `VoteSummaryStrip` for the dashboard cards |
 | `src/components/TeamStrip.jsx` | Team name and members at the bottom of the dashboard (course requirement) |
 | `docs/mobile-readiness.md` | What a future React Native app must handle. Documentation only |
 | `src/pages/` | One component per screen |
-| `src/test/` | Test setup, app-wide tests, and the fake server in `helpers.jsx`. Other tests sit beside their file as `*.test.js(x)` |
+| `src/test/` | Test setup, app-wide tests, the fake server in `helpers.jsx` and `fakeEventSource.js`. Other tests sit beside their file as `*.test.js(x)` |
 
 ## 5. Tech Stack & Course Conventions
 
@@ -87,6 +89,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Use `react-router-dom` (`BrowserRouter`, `Routes`, `Route`).
 - Navigate internally only with `<Link>`, `<NavLink>` or `useNavigate()` (`<Navigate>` for redirects). **Never** use `<a href="/...">` for internal routes, and never call `window.location.href = ...` or `window.location.reload()`.
 - Keep the layout shell (fixed top navigation bar) mounted **outside** `<Routes>`, so navigation swaps only the page content, with no reload or flicker.
+- **Every page starts at its top**, also after a refresh and on Back: `App.jsx` sets `history.scrollRestoration = 'manual'` and scrolls instantly when the `pathname` or the user changes. A filter changes only the search part and does not scroll.
 - `ProtectedRoute` redirects to `/login` when there is no user; `GuestOnlyRoute` redirects after login. Only code `8` (`ERROR_CODE_INVALID_TOKEN`) means logged out. Other errors must not log the user out.
 - **Every login and registration lands on the clean dashboard `/`.** Logout, session expiry and a logout in another tab lead to `/login` with no `returnTo`, `from` or other trace of the page that was left. When another tab replaces the user, this tab also moves to `/`. A refresh while logged in stays on its page.
 - No address parameter decides where login leads. If a feature ever needs a target from the address, it must go through `getSafeRedirect()`, which allows only paths inside this app and is unused today.
@@ -100,7 +103,10 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | Field rules and their Hebrew messages | `src/utils/authValidation.js`: may be stricter than the server, never looser |
 | Proposal rules and their Hebrew messages | `src/utils/proposalValidation.js`: same limits as the server's `ProposalService` |
 | Topics, statuses and their Hebrew names | `src/constants/proposals.js`, matching section 5 of the contract |
-| The server's time | `src/utils/serverClock.js`, set by `apiClient` from every `serverTime` |
+| The server's time | `src/utils/serverClock.js`, set by `apiClient` and `useProposalStream` from every `serverTime` |
+| Names and colors of For, Against and not counted | `src/constants/votes.js` |
+| The open proposal, its results and my vote | State of `ProposalPage` (`useLiveData`); the cards only receive props |
+| Durations and easing | `src/motion/tokens.js` |
 | Dashboard filters | The address (`?status=`, `?topic=`) |
 | Relay diagram routes, nodes and Hebrew texts | `src/components/brand/relayData.js` |
 | Brand name and logo path | `src/constants/brand.js` (`index.html` repeats them, because it is static) |
@@ -118,7 +124,16 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Leave an unused filter out of the request: the server rejects an empty `status` or `topic`. Unknown filters in the address mean "all". Never re-sort the server's list.
 - **A published proposal never changes:** no edit, delete or early-close button. Publishing always goes through `PublishDialog`. When no answer arrives, it warns that the proposal may already exist, because a second try could publish it twice.
 - Send only `title`, `description`, `topic`, `openNow`, `opensAt`, `closesAt`. Times are shown in the device's time zone and sent as UTC. "Open now" sends no time.
-- Until voting exists, `ProposalPage` says so. Never show sample votes or results.
+
+**Voting and live results**
+- `PUT` / `DELETE /proposals/{id}/vote`, one request at a time through `useVote`. There is no optimistic update: the page shows only what the server confirmed.
+- **An older answer never replaces a newer one.** Vote answers, live events and refreshes meet in `applyResult` / `getNewestProposal`, which compare `serverTime`. My vote has its own time, because a live event says nothing about it.
+- `useProposalStream` connects only on the page of an `OPEN` proposal in a visible tab, never per dashboard card. It closes on the final result, when the tab is hidden and when the page is left. On return it loads the proposal first. Without a connection it refreshes every 10 seconds and shows `עדכון אוטומטי`, with no error message.
+- Codes `11`, `12` and `9` after a vote load the proposal again, and so do a missing answer and a server error, because the vote may have been saved. Voting errors use `VOTE_ERROR_MESSAGES`, never the texts of login or publishing.
+- A closed or scheduled proposal has no voting buttons at all. Voting buttons use `aria-disabled` while busy, so keyboard focus is not lost.
+- The chart keeps the same `<svg>` and slices for the whole life of the page, so new results move each slice from where it was. Never reset it to zero.
+- Never show the words SSE, EventSource, Snapshot or status numbers to users.
+- Never show sample votes or results, and no delegation controls before the server has them.
 
 **Security & XSS (mandatory)**
 - **Never** use `dangerouslySetInnerHTML` or `innerHTML`, or inject HTML or scripts from user or API data. Render it as plain JSX text, which React escapes.
@@ -140,7 +155,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Google's own script writes a `_grecaptcha` entry to `localStorage`. Our code writes nothing there.
 
 **API calls**
-- Failures use HTTP 4xx/5xx, but `/get-system-info` reports codes `1` and `2` with HTTP 200, so `apiClient` checks both the status and `success`. Every failure becomes an `ApiError` whose `message` is Hebrew and safe to show. Payload fields are top-level, with no inner `data` wrapper. The server's own `message` is shown only for code `3`, where the contract defines it as Hebrew text for the user; `/proposals` has its own texts for codes `3`, `7` and `9` (`PROPOSAL_ERROR_MESSAGES`).
+- Failures use HTTP 4xx/5xx, but `/get-system-info` reports codes `1` and `2` with HTTP 200, so `apiClient` checks both the status and `success`. Every failure becomes an `ApiError` whose `message` is Hebrew and safe to show. Payload fields are top-level, with no inner `data` wrapper. The server's own `message` is shown only for codes `3` and `11`–`14` (`CODES_WITH_SERVER_MESSAGE`), where the contract defines it as Hebrew text for the user; `/proposals` has its own texts for codes `3`, `7` and `9` (`PROPOSAL_ERROR_MESSAGES`).
 - Never show raw codes, English errors or internal details (database, schema) to users. Forms show only the message of an `ApiError`; any other exception becomes the general message.
 - Every request-driven view handles loading, empty, error and success states.
 
@@ -170,10 +185,23 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | `ink` / `ink-muted` | `#091a32` / `#4a5b73` | Text and primary buttons / secondary text |
 | `sky` | `#0284c7` | Focus, active state |
 | `amber`, `emerald`, `crimson` | `#d97706`, `#059669`, `#dc2626` | Warning, verified, error |
+| `emerald`, `rose`, `uncounted` | `#059669`, `#be123c`, `#cbd5e1` | Votes: For, Against, not counted. `rose` is never an error, and `crimson` is never a vote |
 
 - The base accents are for shapes and icons. For small text use the `-ink` shades (`sky-ink`, `amber-ink`, `emerald-ink`, `crimson-ink`), which pass AA.
 
 **Liquid Glass:** only on elevated overlays: top bar, modals, dropdowns, tooltips, and toasts. The cards on the Flight Deck and the modal backdrop only look like glass (plain translucent color, no blur), because they animate. Never on ordinary cards or behind long text. Do not nest one glass element inside another's DOM: `backdrop-filter` would not see the page.
+
+**Clickable or read-only (mandatory, every screen and every future stage):** the shape alone tells the user what can be pressed.
+
+| Kind | Look | Use |
+| --- | --- | --- |
+| Read-only information | Flat `rounded-full` pill with a soft tint: no border, shadow or hover, `cursor-default`, `select-none` | `Badge`, always. Topics, statuses, department, "my vote", live state |
+| Control | `rounded-lg` / `rounded-xl`, 1px border and a small shadow, or a solid fill for the primary and the selected one. On hover the border darkens, the surface shifts and the shadow lifts; `cursor-pointer`; visible focus. All from `controlStyles.js` | `Button` (`primary`, `secondary`), `ChoiceChips`, `DropdownSelect`, filter and vote buttons |
+| Quiet action | No border until hover, then a clear surface (`hover:bg-ink/7`; rose for logout and for cancelling something of one's own) | `Button` (`ghost`, `ghostRose`), `BackLink`, `HelpTip` |
+
+- Never put a `Badge` inside a button (the only exception is the department in the profile button of the top bar, which is a part of the profile it opens), never make a button `rounded-full`, and never give read-only information a border like that of a control. A proposal card is one large link, so the badges in it are covered by that link.
+- Read-only panels (the vote status strip) use a tint with no border.
+- **Hover only where it means something:** every control answers the mouse, and so does data that reveals more when pointed at (`StatusBar` segments, chart slices, result rows). Read-only information never changes on hover.
 
 **UI kit:** use `src/components/ui/` for every screen: `Button`, `Input`, `DropdownSelect`, `Modal`, `Tooltip`, `Card`, `Badge`, `Alert`, `LoadingScreen`. Extend a component instead of making a second version. Toasts use `toast` from `sonner`.
 
@@ -181,7 +209,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 
 **Form feedback:** a field shows its error (red border, icon and text) or green mark only after its first blur, then follows every change; submit checks all fields and focuses the first invalid one. Use `SubmitButton` in forms, so that pressing it does not blur the field and move the button.
 
-**Motion:** use the `springs` presets (`press`, `panel`, `glide`; 180–280ms) and `PageTransition`, `SmoothCollapse`, `StaggerContainer` / `StaggerItem` from `MotionPrimitives.jsx`. Motion shows what changed. Animate `transform` and `opacity`, not sizes, shadows or blur; the one exception is `SmoothCollapse`, only for a whole extra field. Field messages use the always-reserved line of `FieldMessage`, and server errors go below the button (`FormError`), so typing and submitting never move the form. Pages only fade in, because the route guards empty the old page at once. A hover target must not move itself: move an inner element. `MotionConfig reducedMotion="user"` covers framer-motion; CSS animations need their own `prefers-reduced-motion` rule. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
+**Motion:** use `TRANSITIONS` from `src/motion/tokens.js` (`EASE_FLUID` for things that move, `EASE_MICRO` for hover and press; nothing bounces. Only the brand diagram, the loading screen and very short exits have their own values) with `PageTransition`, `SmoothCollapse`, `StaggerItem` and `CrossFade` from `MotionPrimitives.jsx`. Motion shows what changed. Animate `transform`, `opacity` and SVG strokes, not sizes or blur; the one exception is `SmoothCollapse`, only for a whole extra field. Field messages use the always-reserved line of `FieldMessage`, and server errors go below the button (`FormError`), so typing and submitting never move the form. Pages only enter (a fade and 6px), because the route guards empty the old page at once. `AnimatePresence initial={false}` also turns off the first animation of everything inside it; use `CrossFade` with `animateFirst` when that matters. Skeletons have the size of the content they replace. The scrollbar's place is always kept on the app pages (`scrollbar-gutter` in `style.css`), so neither a longer page nor an open dialog moves the content sideways. A hover target must not move itself: move an inner element. With reduced motion, `App.jsx` turns off all framer-motion animations (`skipAnimations`) and `style.css` the CSS transitions; a repeating CSS animation needs its own `motion-reduce:animate-none`. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
 
 - Give For, Against and Uncounted one distinct semantic color each, used identically everywhere. Always pair color with a text label.
 - Text contrast meets WCAG AA (4.5:1).
@@ -192,12 +220,12 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Use logical CSS properties (`margin-inline-start`, not `margin-left`). Wrap names, emails and mixed-direction text in `<bdi>`. Logical margins follow the element's **own** `dir`, so avoid them on `dir="ltr"` elements.
 - Use semantic HTML, real labels, visible focus and full keyboard access. Respect `prefers-reduced-motion`.
 
-**Every open proposal screen shows at a glance** (once voting is implemented)**:**
+**Every open proposal screen shows at a glance:**
 1. **My Vote Status:** voted personally, counted through delegation, or uncounted. If uncounted, say **why** and **what the user can do**.
 2. **Live Results Board:** direct votes vs. total counted including delegations vs. uncounted, updating without a manual refresh.
-3. **Live event feed** during simulation: readable at speed and clearly badged as simulation mode.
+3. **Live event feed** during simulation (not built yet): readable at speed and clearly badged as simulation mode.
 
-The contract currently plans only for/against/uncounted totals, and the live transport (SSE or polling) is not approved. The **direct-vs-delegated split and the event feed must be added to the contract first**; raise this before building them.
+Live results use Server-Sent Events, and the tally already has direct and total numbers (equal until delegation exists). The **event feed must be added to the contract first**; raise this before building it.
 
 ## 7. Visual QA & Tooling
 

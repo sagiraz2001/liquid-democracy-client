@@ -13,6 +13,18 @@ export function reply(status, body) {
 export const ok = (payload = {}) => reply(200, { success: true, errorCode: null, ...payload })
 export const fail = (status, errorCode) => reply(status, { success: false, errorCode })
 
+/** Results as the server sends them. Until delegation exists, the direct and total numbers are equal. */
+export function makeTally({ votesFor = 0, votesAgainst = 0, eligibleVoters = 20, isFinal = false } = {}) {
+  return {
+    forDirect: votesFor, forTotal: votesFor, againstDirect: votesAgainst, againstTotal: votesAgainst,
+    notCounted: eligibleVoters - votesFor - votesAgainst, eligibleVoters, isFinal,
+  }
+}
+
+export function makeMyVote(choice = null) {
+  return { status: choice ? 'VOTED_DIRECT' : 'NOT_COUNTED', choice }
+}
+
 /** One proposal as the server sends it. Times are given in milliseconds from now. */
 export function makeProposal({ opensIn = -3600000, closesIn = 3600000, ...fields } = {}) {
   const at = (offset) => new Date(Date.now() + offset).toISOString()
@@ -20,7 +32,8 @@ export function makeProposal({ opensIn = -3600000, closesIn = 3600000, ...fields
   return {
     id: 1, title: 'הארכת המנוחה בין טיסות', description: 'הצעה להאריך את זמן המנוחה בין טיסות לילה.',
     topic: 'SAFETY', status, createdByName: 'נועה כהן', createdByDepartment: 'תחזוקה', isMine: false,
-    opensAt: at(opensIn), closesAt: at(closesIn), createdAt: at(Math.min(opensIn, 0) - 60000), ...fields,
+    opensAt: at(opensIn), closesAt: at(closesIn), createdAt: at(Math.min(opensIn, 0) - 60000),
+    tally: makeTally({ isFinal: status === 'CLOSED' }), myVote: makeMyVote(), ...fields,
   }
 }
 
