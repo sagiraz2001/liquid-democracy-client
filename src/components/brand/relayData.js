@@ -26,7 +26,7 @@ export const WAYPOINTS = [
   {
     id: 'member', kind: 'chain', x: 600, y: 84, label: 'חבר צוות', labelY: -22,
     routes: ['memberToSub', 'subToDelegate', 'delegateToResult'],
-    text: 'חבר קהילה שהאציל לנציג שגם הוא בחר נציג — הקול זורם לאורך כל השרשרת.',
+    text: 'עמית ב־AirFlow שהאציל לנציג שגם הוא בחר נציג — הקול זורם לאורך כל השרשרת.',
   },
   {
     id: 'subDelegate', kind: 'chain', x: 440, y: 130, label: 'נציג משנה', labelX: -34, labelY: -20,

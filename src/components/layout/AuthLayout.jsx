@@ -21,7 +21,7 @@ const TABS = [
  */
 export default function AuthLayout() {
   const outlet = useOutlet()
-  const { pathname, search } = useLocation()
+  const { pathname } = useLocation()
 
   useEffect(preloadRecaptcha, [])
 
@@ -49,7 +49,7 @@ export default function AuthLayout() {
             {TABS.map((tab) => (
               <NavLink
                 key={tab.path}
-                to={tab.path + search}
+                to={tab.path}
                 className={({ isActive }) => cn(
                   'relative grid h-11 place-items-center rounded-xl font-medium transition-colors',
                   isActive ? 'text-ink' : 'text-ink-muted hover:text-ink',

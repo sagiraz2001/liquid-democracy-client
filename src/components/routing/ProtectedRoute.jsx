@@ -1,15 +1,11 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 
-/** UX only: the server checks the session on every protected request. */
+/**
+ * UX only: the server checks the session on every protected request.
+ * The page that was left is not remembered, because the next login may be of another user.
+ */
 export default function ProtectedRoute() {
   const { user } = useAuth()
-  const { pathname, search } = useLocation()
-
-  if (!user) {
-    const requested = pathname + search
-    const query = requested === '/' ? '' : `?returnTo=${encodeURIComponent(requested)}`
-    return <Navigate to={`/login${query}`} replace />
-  }
-  return <Outlet />
+  return user ? <Outlet /> : <Navigate to="/login" replace />
 }

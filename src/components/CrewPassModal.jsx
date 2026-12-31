@@ -40,7 +40,7 @@ export default function CrewPassModal({ user, open, onOpenChange }) {
         <PassRow label="אימייל"><bdi>{user.email}</bdi></PassRow>
         <PassRow label="מחלקה"><bdi>{user.department ?? 'לא צוינה'}</bdi></PassRow>
         {/* Every account created through /auth/register belongs to the real community. */}
-        <PassRow label="קהילה"><Badge tone="sky"><span>קהילת <bdi>{BRAND_NAME}</bdi></span></Badge></PassRow>
+        <PassRow label="שיוך"><Badge tone="sky">קהילת עובדי AirFlow</Badge></PassRow>
         <PassRow label="חיבור">
           <Badge tone="emerald">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald" />

@@ -52,7 +52,7 @@ export default function PublishDialog({ open, onOpenChange, summary, onPublish }
   return (
     <Modal
       open={open} onOpenChange={handleOpenChange} className="max-w-lg"
-      title="לפרסם את ההצעה?" description="ההצעה תוצג לכל חברי הקהילה."
+      title="לפרסם את ההצעה?" description="ההצעה תוצג לכל עובדי AirFlow."
     >
       <div className="rounded-2xl border border-hairline bg-porcelain p-4">
         <p className="font-semibold wrap-anywhere"><bdi>{summary.title}</bdi></p>

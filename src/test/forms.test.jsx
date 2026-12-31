@@ -161,6 +161,7 @@ describe('dashboard', () => {
     const dialog = await screen.findByRole('dialog', { name: 'כרטיס איש צוות' })
     expect(within(dialog).getByText(USER.email)).toBeInTheDocument()
     expect(within(dialog).getByText(USER.department)).toBeInTheDocument()
+    expect(within(dialog).getByText('קהילת עובדי AirFlow')).toBeInTheDocument()
     expect(within(dialog).getByText('מחובר ומאובטח')).toBeInTheDocument()
     expect(dialog).not.toHaveTextContent(/HttpOnly/i)
 

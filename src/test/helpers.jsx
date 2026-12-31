@@ -90,9 +90,9 @@ export function renderApp(path = '/') {
 /**
  * Fake server with real accounts, for whole journeys. Like the HttpOnly cookie, the session lives
  * here, where the page cannot read it. `setSession(null)` simulates a revoked session, and
- * `setSession(email)` a login in another tab.
+ * `setSession(email)` a login in another tab. `proposals` are readable only while logged in.
  */
-export function mockAccountServer(accounts = {}) {
+export function mockAccountServer(accounts = {}, proposals = []) {
   let session = null
   const readBody = (options) => JSON.parse(options.body)
   const answer = {
@@ -116,9 +116,17 @@ export function mockAccountServer(accounts = {}) {
     },
     '/get-system-info': () => ok({ teamName: 'sagi_noa_team' }),
     '/get-team-members': () => ok({ teamMembers: ['Sagi Raz', 'Noa Attali'] }),
-    '/proposals': () => listReply([]),
+    '/proposals': (options, url) => (session ? listReply(proposals, url) : fail(401, 8)),
   }
-  const server = vi.fn(async (url, options) => answer[new URL(url).pathname](options))
+  function answerProposal(pathname) {
+    if (!session) return fail(401, 8)
+    const proposal = proposals.find(({ id }) => pathname === `/proposals/${id}`)
+    return proposal ? ok({ proposal, serverTime: new Date().toISOString() }) : fail(404, 9)
+  }
+  const server = vi.fn(async (url, options) => {
+    const { pathname } = new URL(url)
+    return pathname.startsWith('/proposals/') ? answerProposal(pathname) : answer[pathname](options, url)
+  })
   vi.stubGlobal('fetch', server)
   return { server, setSession: (email) => { session = email } }
 }
