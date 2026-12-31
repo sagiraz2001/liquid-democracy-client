@@ -1,6 +1,9 @@
 const DEFAULT_PATH = '/'
 
-/** Returns `target` only when it is a path inside this app; anything else becomes '/'. */
+/**
+ * Returns `target` only when it is a path inside this app; anything else becomes '/'.
+ * Login always leads to '/', so no screen uses this today. Any future link that carries a target must.
+ */
 export function getSafeRedirect(target) {
   if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//')) {
     return DEFAULT_PATH

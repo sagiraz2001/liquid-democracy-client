@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Provider as TooltipProvider } from '@radix-ui/react-tooltip'
 import { MotionConfig } from 'framer-motion'
-import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import AppShell from './components/layout/AppShell.jsx'
 import AuthLayout from './components/layout/AuthLayout.jsx'
@@ -19,9 +19,12 @@ import RegisterPage from './pages/RegisterPage.jsx'
 function AppRoutes() {
   const { user, isInitializing, initError, refreshUser } = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
   const navigationType = useNavigationType()
   const isReady = !isInitializing && !initError
   const hasShownPage = useRef(false)
+  const userId = user?.id
+  const previousUserId = useRef(undefined)
 
   useEffect(() => {
     if (isReady) hasShownPage.current = true
@@ -37,6 +40,13 @@ function AppRoutes() {
   useEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [transitionKey])
+
+  // Another tab can replace the user without this tab passing through /login. The new user also
+  // starts on the clean dashboard, and not on the page of the previous one.
+  useEffect(() => {
+    if (userId && previousUserId.current && userId !== previousUserId.current) navigate('/', { replace: true })
+    previousUserId.current = userId
+  }, [userId])
 
   // Wait for /auth/me before choosing a route, so a refresh never flashes the login page.
   if (!isReady) {

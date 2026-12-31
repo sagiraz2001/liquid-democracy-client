@@ -28,7 +28,7 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 | `src/api/apiClient.js` | Reuse, with changes | See section 3 |
 | `src/hooks/useForm.js` | Replace | It reads `event.target.value` and focuses fields through the HTML form |
 | `src/hooks/useLiveData.js` | Reuse, with changes | Replace `document.visibilityState` with `AppState` |
-| `src/utils/safeRedirect.js` | Replace | It checks web addresses. Deep links need their own list of allowed screens |
+| `src/utils/safeRedirect.js` | Replace | It checks web addresses, and no web screen uses it today: login always leads to the dashboard. Deep links need their own list of allowed screens |
 
 ## 3. Stage 1: login and session
 
@@ -39,7 +39,7 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 - **Keep the numbering of session answers** in `AuthContext`: a slow `/auth/me` must not undo a newer login on a phone either.
 - **reCAPTCHA:** `getCaptchaToken()` is the only place that creates a token, so a native provider can replace it without changing the forms.
 - **Password field:** `Input` removes the HTML `value` attribute. That problem does not exist in `TextInput`; use `secureTextEntry` and turn off auto-correct and auto-capitalization.
-- **Navigation:** the route guards become separate navigator stacks for guests and members. The Android Back button must not return to a screen of a logged-out user.
+- **Navigation:** the route guards become separate navigator stacks for guests and members. On every login, registration, logout and session expiry, **reset** the stack (`navigation.reset`), so that a login always starts on the dashboard screen with no filters, drafts or earlier screens. The Android Back button must not return to a screen of a logged-out user.
 - **Right-to-left:** `dir="rtl"` and logical CSS become `I18nManager`, which needs an app restart after a change. Email and password fields stay left-to-right.
 
 ## 4. Stage 2: proposals
@@ -61,3 +61,4 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 | --- | --- | --- |
 | 1: login and session | 2026-12-31 | Retrospective review of `apiClient`, `AuthContext`, `recaptcha`, the forms, the route guards and the validation rules |
 | 2: proposals | 2026-12-31 | Dashboard, proposal page, new proposal, server clock and refresh |
+| Navigation after login and logout | 2026-12-31 | Route guards: always the clean dashboard |

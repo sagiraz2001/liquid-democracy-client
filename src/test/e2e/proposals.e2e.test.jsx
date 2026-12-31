@@ -255,7 +255,7 @@ describe('proposal page', () => {
 })
 
 describe('access', () => {
-  it.each(['/proposals/new', '/proposals/5', '/?status=OPEN'])('sends a guest from %s to login, and back after it', async (path) => {
+  it.each(['/proposals/new', '/proposals/5', '/?status=OPEN'])('sends a guest from %s to login, and then to the dashboard', async (path) => {
     const server = mockServer({ '/proposals/5': () => one({ ...PROPOSALS[0], id: 5 }) })
     const { user } = renderApp(path)
     await screen.findByRole('heading', { name: 'כניסה למערכת' })
@@ -263,7 +263,7 @@ describe('access', () => {
     await user.type(screen.getByLabelText('אימייל'), USER.email)
     await user.type(screen.getByLabelText('סיסמה'), 'AirFlow@2026')
     await user.click(screen.getByRole('button', { name: 'התחברות' }))
-    await waitFor(() => expect(location()).toBe(path))
+    await waitFor(() => expect(location()).toBe('/'))
   })
 
   it('goes to login when the session ends while reading', async () => {
@@ -392,17 +392,17 @@ describe('new proposal', () => {
     expect(screen.getByRole('link', { name: /בדיקה ברשימת ההצעות/ })).toHaveAttribute('target', '_blank')
   })
 
-  it('goes to login when the session ended, and asks to come back here', async () => {
+  it('goes to the clean login page when the session ended', async () => {
     const { user } = await openForm({ publish: () => fail(401, 8) })
     await user.click(next())
     await user.click(await screen.findByRole('button', { name: 'פרסום ההצעה' }))
     expect(await screen.findByRole('heading', { name: 'כניסה למערכת' })).toBeInTheDocument()
-    expect(location()).toBe('/login?returnTo=%2Fproposals%2Fnew')
+    expect(location()).toBe('/login')
   })
 
   it('explains the fields on a tap', async () => {
     const { user } = await openForm({ isFilled: false })
     await user.click(screen.getByRole('button', { name: 'הסבר: פתיחה' }))
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('עד מועד הפתיחה ההצעה מוצגת לכולם כמתוכננת.')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('עד מועד הפתיחה ההצעה מוצגת לכל העובדים כמתוכננת.')
   })
 })

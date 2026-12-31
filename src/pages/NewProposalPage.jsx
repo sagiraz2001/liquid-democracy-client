@@ -79,21 +79,21 @@ export default function NewProposalPage() {
         חזרה להצעות
       </Link>
       <h1 className="text-3xl font-semibold">הצעה חדשה</h1>
-      <p className="mt-1 mb-6 text-ink-muted">כל חברי הקהילה יראו את ההצעה ואת שמכם.</p>
+      <p className="mt-1 mb-6 text-ink-muted">כל עובדי AirFlow יראו את ההצעה ואת שמכם.</p>
 
       <form onSubmit={handleSubmit} noValidate>
         <Card className="space-y-3 sm:p-8">
           <Input
-            label="כותרת" autoComplete="off" placeholder="לדוגמה: הארכת המנוחה בין טיסות לילה"
+            label="כותרת" autoComplete="off" placeholder="לדוגמה: הסעות למשמרות לילה"
             hint={<Counter length={title.length} max={MAX_TITLE_LENGTH} />} {...getFieldProps('title')}
           />
           <TextArea
-            label="תיאור" placeholder="מה מציעים, למה, ומה ישתנה אם ההצעה תתקבל"
+            label="תיאור" placeholder="מה מציעים, לאילו צוותים זה יעזור, ומה ישתנה ביום העבודה"
             hint={<Counter length={description.length} max={MAX_DESCRIPTION_LENGTH} />} {...getFieldProps('description')}
           />
           <DropdownSelect
             label="נושא" icon={Tags} placeholder="בחירת נושא" options={Object.values(TOPIC_LABELS)}
-            help={<HelpTip label="נושא">הנושא עוזר לחברי הקהילה למצוא את ההצעה בסינון של הדף הראשי.</HelpTip>}
+            help={<HelpTip label="נושא">הנושא עוזר לעמיתים שלכם למצוא את ההצעה בסינון של הדף הראשי.</HelpTip>}
             name="topic" value={TOPIC_LABELS[values.topic] ?? ''} error={topicField.error} isValid={topicField.isValid}
             onChange={changeTopic} onBlur={topicField.onBlur}
           />
@@ -101,7 +101,7 @@ export default function NewProposalPage() {
           <div className="border-t border-hairline pt-6">
             <ChoiceChips
               name="openMode" label="פתיחה" options={OPEN_MODES} value={values.openMode} onChange={changeOpenMode}
-              help={<HelpTip label="פתיחה">עד מועד הפתיחה ההצעה מוצגת לכולם כמתוכננת.</HelpTip>}
+              help={<HelpTip label="פתיחה">עד מועד הפתיחה ההצעה מוצגת לכל העובדים כמתוכננת.</HelpTip>}
             />
             <SmoothCollapse open={values.openMode === OPEN_LATER}>
               <Input

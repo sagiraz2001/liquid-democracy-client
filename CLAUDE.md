@@ -18,7 +18,7 @@ A feature branch is **not done** until this file matches the code.
 
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. Test suite: 1161 tests in 14 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys and the proposals test plan (PFE-01 to PFE-20) |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. Test suite: 1226 tests in 15 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20) and the navigation test plan (NAV-01 to NAV-10) |
 | Next | Voting. Build only what the contract marks `[IMPLEMENTED]` |
 | Routes | `/login`, `/register` (guests only); `/` dashboard with `?status=` and `?topic=` filters, `/proposals/new`, `/proposals/:id` (protected); any other path redirects to `/` |
 | UI components (`src/components/ui/`) | `Alert`, `Badge`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LoadingScreen`, `Modal`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`springs`, `PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerContainer`, `StaggerItem`) |
@@ -35,6 +35,7 @@ A feature branch is **not done** until this file matches the code.
 
 - Talk to the user in **English** (Windows/IDE terminals reverse RTL Hebrew). Code, component/file names, CSS classes and Git commits are also in **English**.
 - All user-facing text is natural, clear **Hebrew, RTL**. `index.html` already sets `lang="he" dir="rtl"`; keep it.
+- **Domain Voice (AirFlow Employees Only):** All user-facing Hebrew copy, placeholders, tooltips, empty states, and demo/simulation labels MUST be written specifically for AirFlow employees (`קהילת עובדי AirFlow`) — never generic `'הקהילה'` / `'חבר קהילה'` template copy.
 - One small feature or screen at a time. Plan first, and get approval before large changes or new dependencies.
 - Keep code readable at an undergraduate CS/IS level: every team member must be able to explain it. No clever abstractions.
 - Use feature branches with small, clear commits. Never push directly to `main`, force-push or rewrite history.
@@ -87,7 +88,8 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Navigate internally only with `<Link>`, `<NavLink>` or `useNavigate()` (`<Navigate>` for redirects). **Never** use `<a href="/...">` for internal routes, and never call `window.location.href = ...` or `window.location.reload()`.
 - Keep the layout shell (fixed top navigation bar) mounted **outside** `<Routes>`, so navigation swaps only the page content, with no reload or flicker.
 - `ProtectedRoute` redirects to `/login` when there is no user; `GuestOnlyRoute` redirects after login. Only code `8` (`ERROR_CODE_INVALID_TOKEN`) means logged out. Other errors must not log the user out.
-- Every return path goes through `getSafeRedirect()`, which allows only paths inside this app.
+- **Every login and registration lands on the clean dashboard `/`.** Logout, session expiry and a logout in another tab lead to `/login` with no `returnTo`, `from` or other trace of the page that was left. When another tab replaces the user, this tab also moves to `/`. A refresh while logged in stays on its page.
+- No address parameter decides where login leads. If a feature ever needs a target from the address, it must go through `getSafeRedirect()`, which allows only paths inside this app and is unused today.
 
 **Single source of truth (mandatory)**
 

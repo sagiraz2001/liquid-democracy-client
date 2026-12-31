@@ -32,7 +32,7 @@ function EmptyBoard({ hasFilters, onClear }) {
     <div className="rounded-2xl border border-dashed border-field/60 px-6 py-12 text-center">
       <p className="text-lg font-semibold">{hasFilters ? 'אין הצעות שמתאימות לסינון' : 'עדיין אין הצעות'}</p>
       <p className="mt-1 text-ink-muted">
-        {hasFilters ? 'אפשר לבחור מצב או נושא אחר, או לאפס את הסינון.' : 'ההצעה הראשונה של הקהילה יכולה להיות שלכם.'}
+        {hasFilters ? 'אפשר לבחור מצב או נושא אחר, או לאפס את הסינון.' : 'ההצעה הראשונה של עובדי AirFlow יכולה להיות שלכם.'}
       </p>
       {hasFilters && <Button variant="secondary" className="mt-5" onClick={onClear}>איפוס סינון</Button>}
       {!hasFilters && <NewProposalLink className="mt-5" />}
@@ -95,7 +95,7 @@ export default function DashboardPage() {
           <h1 className="text-[clamp(1.7rem,3.4vw,2.5rem)] leading-tight font-semibold">
             שלום, <bdi>{user?.fullName}</bdi>
           </h1>
-          <p className="mt-2 text-lg leading-relaxed text-white/75">כל ההצעות של הקהילה במקום אחד: קוראים, עוקבים ומציעים.</p>
+          <p className="mt-2 text-lg leading-relaxed text-white/75">כל ההצעות של עובדי AirFlow במקום אחד: קוראים, עוקבים ומציעים.</p>
           <NewProposalLink variant="secondary" className="mt-6" />
         </div>
       </div>

@@ -23,7 +23,7 @@ function NotFound() {
   return (
     <div className="rounded-2xl border border-dashed border-field/60 px-6 py-16 text-center">
       <h1 className="text-2xl font-semibold">ההצעה לא נמצאה</h1>
-      <p className="mt-2 text-ink-muted">ייתכן שהקישור שגוי. כל ההצעות של הקהילה מופיעות בדף הראשי.</p>
+      <p className="mt-2 text-ink-muted">ייתכן שהקישור שגוי. כל ההצעות של עובדי AirFlow מופיעות בדף הראשי.</p>
       <Link to="/" className={getButtonClass('primary', 'mt-6')}>לכל ההצעות</Link>
     </div>
   )

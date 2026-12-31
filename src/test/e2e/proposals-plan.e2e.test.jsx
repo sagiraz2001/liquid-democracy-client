@@ -140,9 +140,12 @@ describe('A. Dashboard', () => {
   })
 
   it('PFE-05 has a skeleton, then an invitation to publish when there are no proposals', async () => {
-    serve({ '/proposals': () => listReply([]) })
+    let answer
+    const list = new Promise((resolve) => { answer = resolve })
+    serve({ '/proposals': () => list })
     const { user } = renderApp('/')
     expect(await screen.findByText('טוענים את ההצעות…')).toBeInTheDocument()
+    await act(async () => answer(listReply([])))
     const empty = (await screen.findByText('עדיין אין הצעות')).parentElement
     expect(screen.queryByText('טוענים את ההצעות…')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'איפוס סינון' })).not.toBeInTheDocument()
@@ -506,15 +509,12 @@ describe('D. Security, accessibility and docs', () => {
     expectNoElements()
   })
 
-  it.each([
-    ['/', '/login'],
-    ['/proposals/7', '/login?returnTo=%2Fproposals%2F7'],
-  ])('PFE-17 leaves %s once when the session has expired', async (path, target) => {
+  it.each(['/', '/proposals/7'])('PFE-17 leaves %s once when the session has expired', async (path) => {
     const server = serve({ '/proposals': () => fail(401, 8), '/proposals/7': () => fail(401, 8) })
     renderApp(path)
     await screen.findByRole('heading', { name: 'כניסה למערכת' })
     await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 300) }) })
-    expect(location()).toBe(target)
+    expect(location()).toBe('/login')
     expect(visitedPaths.filter((visited, index) => visited !== visitedPaths[index - 1])).toEqual([path, '/login'])
     expect(server.mock.calls.filter(([url]) => url.includes('/proposals'))).toHaveLength(1)
     expect(callsTo(server, '/auth/me')).toHaveLength(1)
@@ -524,7 +524,7 @@ describe('D. Security, accessibility and docs', () => {
     const { server, user } = await openForm({ publish: () => fail(401, 8) })
     await publishForm(user)
     await screen.findByRole('heading', { name: 'כניסה למערכת' })
-    expect(location()).toBe('/login?returnTo=%2Fproposals%2Fnew')
+    expect(location()).toBe('/login')
     expect(posts(server)).toHaveLength(1)
     server.mock.calls.forEach(([, options]) => {
       expect(options.credentials).toBe('include')

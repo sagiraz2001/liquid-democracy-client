@@ -131,6 +131,11 @@ describe('XSS', () => {
     expect(document.querySelector('img[onerror], img[src="x"]')).toBeNull()
   })
 
+  it('speaks to AirFlow employees, never to a generic community', () => {
+    const files = readdirSync('src', { recursive: true }).filter((file) => /\.jsx?$/.test(file) && !file.includes('.test.'))
+    for (const file of files) expect(readFileSync(`src/${file}`, 'utf8'), file).not.toMatch(/הקהילה|חבר(י|ת|ות)? קהילה/)
+  })
+
   it('has no raw HTML injection, web storage or hard navigation in the source code', () => {
     const banned = /dangerouslySetInnerHTML|innerHTML|localStorage|sessionStorage|console\.|document\.cookie|\beval\(|new Function|document\.write|window\.location\.(href\s*=|reload|assign|replace)|<select/
     const files = readdirSync('src', { recursive: true })
