@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { PASSWORD, USER, callsTo, fail, mockServer, ok, renderApp } from './helpers.jsx'
+import { PASSWORD, USER, callsTo, fail, mockServer, ok, renderApp, visitedPaths } from './helpers.jsx'
 
 const location = () => screen.getByTestId('location')
 
@@ -113,7 +113,7 @@ describe('open redirect after login', () => {
     mockServer({ '/auth/me': () => ok({ user: USER }) })
     renderApp(`/login?returnTo=${encodeURIComponent(target)}`)
     await screen.findByRole('heading', { name: /שלום/ })
-    expect(location()).toHaveTextContent(/^\/$/)
+    expect([...new Set(visitedPaths)]).toEqual(['/login', '/'])
   })
 })
 
@@ -132,7 +132,7 @@ describe('XSS', () => {
   })
 
   it('has no raw HTML injection, web storage or hard navigation in the source code', () => {
-    const banned = /dangerouslySetInnerHTML|innerHTML|localStorage|sessionStorage|window\.location\.(href\s*=|reload|assign|replace)|<select/
+    const banned = /dangerouslySetInnerHTML|innerHTML|localStorage|sessionStorage|console\.|document\.cookie|\beval\(|new Function|document\.write|window\.location\.(href\s*=|reload|assign|replace)|<select/
     const files = readdirSync('src', { recursive: true })
       .filter((file) => /\.jsx?$/.test(file) && !file.startsWith('test') && !file.includes('.test.'))
     expect(files.length).toBeGreaterThan(20)

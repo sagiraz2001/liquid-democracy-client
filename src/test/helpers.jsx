@@ -37,12 +37,22 @@ export function bodyOf([, options]) {
   return JSON.parse(options.body)
 }
 
+/** Like the object grecaptcha.execute() really returns: then() only, with no catch() or finally(). */
+export function googlePromise(promise) {
+  return { then: (onDone, onError) => googlePromise(promise.then(onDone, onError)) }
+}
+
+/** Every path since renderApp, so a test also sees one that was replaced at once. */
+export const visitedPaths = []
+
 function LocationProbe() {
   const { pathname, search } = useLocation()
+  visitedPaths.push(pathname)
   return <output data-testid="location">{pathname + search}</output>
 }
 
 export function renderApp(path = '/') {
+  visitedPaths.length = 0
   const user = userEvent.setup()
   const view = render(
     <MemoryRouter initialEntries={[path]}>
@@ -51,4 +61,39 @@ export function renderApp(path = '/') {
     </MemoryRouter>,
   )
   return { user, ...view }
+}
+
+/**
+ * Fake server with real accounts, for whole journeys. Like the HttpOnly cookie, the session lives
+ * here, where the page cannot read it. `setSession(null)` simulates a revoked session, and
+ * `setSession(email)` a login in another tab.
+ */
+export function mockAccountServer(accounts = {}) {
+  let session = null
+  const readBody = (options) => JSON.parse(options.body)
+  const answer = {
+    '/auth/me': () => (session ? ok({ user: accounts[session].user }) : fail(401, 8)),
+    '/auth/login': (options) => {
+      const { email, password } = readBody(options)
+      if (accounts[email]?.password !== password) return fail(401, 5)
+      session = email
+      return ok({ user: accounts[email].user })
+    },
+    '/auth/register': (options) => {
+      const { email, password, fullName, department } = readBody(options)
+      if (accounts[email]) return fail(409, 4)
+      accounts[email] = { password, user: { id: Object.keys(accounts).length + 1, email, fullName, department } }
+      session = email
+      return ok({ user: accounts[email].user })
+    },
+    '/auth/logout': () => {
+      session = null
+      return ok()
+    },
+    '/get-system-info': () => ok({ teamName: 'sagi_noa_team' }),
+    '/get-team-members': () => ok({ teamMembers: ['Sagi Raz', 'Noa Attali'] }),
+  }
+  const server = vi.fn(async (url, options) => answer[new URL(url).pathname](options))
+  vi.stubGlobal('fetch', server)
+  return { server, setSession: (email) => { session = email } }
 }

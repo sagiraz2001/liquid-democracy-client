@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
@@ -14,12 +14,20 @@ import { springs } from './MotionPrimitives.jsx'
  */
 export default function Input({ label, hint, describedById, icon: Icon, error, success, isValid = false, type = 'text', className, messageClassName, ...props }) {
   const id = useId()
+  const inputRef = useRef(null)
   const [isRevealed, setIsRevealed] = useState(false)
   const isPassword = type === 'password'
   const inputType = isPassword && isRevealed ? 'text' : type
   const descriptionIds = [(error || success) && `${id}-message`, describedById].filter(Boolean).join(' ')
   const status = error ? 'invalid' : isValid && 'valid'
   const ToggleIcon = isRevealed ? EyeOff : Eye
+
+  // React copies a controlled value into the HTML `value` attribute, so a typed password would be
+  // readable in the page's HTML. The field itself keeps its value without the attribute.
+  // The microtask runs after React has finished the whole input event, which writes it once more.
+  useLayoutEffect(() => {
+    if (isPassword) queueMicrotask(() => inputRef.current?.removeAttribute('value'))
+  })
 
   return (
     <div className={className}>
@@ -43,6 +51,7 @@ export default function Input({ label, hint, describedById, icon: Icon, error, s
           />
         )}
         <input
+          ref={inputRef}
           id={id}
           type={inputType}
           aria-invalid={Boolean(error)}

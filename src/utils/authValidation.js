@@ -45,10 +45,16 @@ const SPECIAL_CHARACTER = /[!-/:-@[-`{-~]/ // The four ASCII symbol ranges aroun
 const HEBREW_LETTER = /\p{Script=Hebrew}/u
 const NON_ASCII = /\P{ASCII}/u
 const CONTROL_CHARACTERS = /\p{Cc}/u
+const INVISIBLE_CHARACTERS = /\p{Cf}/gu // Such as a zero-width space
 
 /** Counts what a person sees as characters: an emoji is 1, although its .length is 2. */
 export function countCharacters(text) {
   return [...text].length
+}
+
+/** The server removes invisible characters too, so a name made only of them is empty. */
+function cleanText(value) {
+  return value.replace(INVISIBLE_CHARACTERS, '').trim()
 }
 
 export function validateEmail(value) {
@@ -102,7 +108,7 @@ export function validateConfirmPassword(password, confirmPassword) {
 }
 
 export function validateFullName(value) {
-  const name = value.trim()
+  const name = cleanText(value)
   if (!name) return MESSAGES.nameRequired
   if (countCharacters(name) < MIN_NAME_LENGTH) return MESSAGES.nameTooShort
   if (name.length > MAX_NAME_LENGTH) return MESSAGES.nameTooLong
@@ -113,7 +119,7 @@ export function validateFullName(value) {
 /** The free text is checked only when "אחר" is selected. No department at all is valid. */
 export function validateCustomDepartment(department, customDepartment) {
   if (department !== OTHER_DEPARTMENT) return ''
-  const name = customDepartment.trim()
+  const name = cleanText(customDepartment)
   if (!name) return MESSAGES.departmentRequired
   if (countCharacters(name) < MIN_DEPARTMENT_LENGTH) return MESSAGES.departmentTooShort
   if (name.length > MAX_DEPARTMENT_LENGTH) return MESSAGES.departmentTooLong

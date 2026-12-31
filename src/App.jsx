@@ -31,7 +31,8 @@ function AppRoutes() {
 
   // Login and register share one key: AuthLayout stays mounted and animates only the form.
   // The key follows `user`, so sending a guest from "/" to "/login" is not animated as a page change.
-  const transitionKey = user ? location.pathname : 'auth'
+  // The id is part of it, so another user never sees state that a page kept for the previous one.
+  const transitionKey = user ? `${user.id}:${location.pathname}` : 'auth'
   return (
     <AppShell>
       {/* No exit animation: the route guards empty the old page as soon as `user` changes, so an exit
