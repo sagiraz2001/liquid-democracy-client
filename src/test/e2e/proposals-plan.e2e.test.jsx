@@ -65,7 +65,9 @@ describe('A. Dashboard', () => {
     for (const name of ['הכול 5', 'פתוחות 3', 'מתוכננות 1', 'סגורות 1']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
-    for (const text of ['sagi_noa_team', 'Sagi Raz', 'Noa Attali']) expect(await screen.findByText(text)).toBeInTheDocument()
+    await screen.findByText('sagi_noa_team')
+    const team = screen.getByRole('region', { name: 'צוות הפיתוח' })
+    expect([...team.children].map((part) => part.textContent)).toEqual(['שם קבוצה: sagi_noa_team', 'חברי הצוות: Sagi Raz, Noa Attali'])
   })
 
   it('PFE-02 sends only chosen filters, and they survive a reload and the browser Back button', async () => {

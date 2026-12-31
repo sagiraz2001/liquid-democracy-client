@@ -185,6 +185,6 @@ describe('dashboard', () => {
     isBroken = false
     await user.click(screen.getByRole('button', { name: 'טעינת הצוות מחדש' }))
     expect(await screen.findByText('sagi_noa_team')).toBeInTheDocument()
-    expect(screen.getByText('Noa Attali')).toBeInTheDocument()
+    expect(screen.getByText('Sagi Raz, Noa Attali')).toBeInTheDocument()
   })
 })

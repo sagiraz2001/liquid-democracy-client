@@ -41,15 +41,18 @@ export default function TeamStrip() {
     )
   }
   return (
-    <section aria-label="צוות הפיתוח" className="flex min-h-14 flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-hairline bg-porcelain px-5 py-3 text-sm">
+    <section aria-label="צוות הפיתוח" className="flex min-h-14 flex-col justify-center gap-y-2 rounded-2xl border border-hairline bg-porcelain px-5 py-3 text-sm wrap-anywhere sm:flex-row sm:items-center sm:justify-start">
       <p>
-        <span className="text-ink-muted">צוות הפיתוח: </span>
+        <span className="text-ink-muted">שם קבוצה: </span>
         <bdi className="font-mono font-medium">{team.name}</bdi>
       </p>
-      <ul className="flex flex-wrap gap-x-5 gap-y-1">
-        {team.members.length === 0 && <li className="text-ink-muted">עדיין לא הוגדרו חברי צוות בשרת.</li>}
-        {team.members.map((name) => <li key={name}><bdi className="font-medium">{name}</bdi></li>)}
-      </ul>
+      {/* The vertical divider is this border. On a phone the two parts are stacked instead. */}
+      <p className="sm:ms-5 sm:border-s sm:border-hairline sm:ps-5">
+        <span className="text-ink-muted">חברי הצוות: </span>
+        {team.members.length === 0 && 'עדיין לא הוגדרו בשרת.'}
+        {/* One <bdi> around the whole list, so English names and their commas read left to right. */}
+        <bdi className="font-medium">{team.members.join(', ')}</bdi>
+      </p>
     </section>
   )
 }
