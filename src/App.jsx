@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Provider as TooltipProvider } from '@radix-ui/react-tooltip'
 import { MotionConfig } from 'framer-motion'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import AppShell from './components/layout/AppShell.jsx'
 import AuthLayout from './components/layout/AuthLayout.jsx'
@@ -12,11 +12,14 @@ import { PageTransition } from './components/ui/MotionPrimitives.jsx'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import NewProposalPage from './pages/NewProposalPage.jsx'
+import ProposalPage from './pages/ProposalPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
 function AppRoutes() {
   const { user, isInitializing, initError, refreshUser } = useAuth()
   const location = useLocation()
+  const navigationType = useNavigationType()
   const isReady = !isInitializing && !initError
   const hasShownPage = useRef(false)
 
@@ -24,15 +27,22 @@ function AppRoutes() {
     if (isReady) hasShownPage.current = true
   }, [isReady])
 
+  // Login and register share one key: AuthLayout stays mounted and animates only the form.
+  // The key follows `user`, so sending a guest from "/" to "/login" is not animated as a page change.
+  // The id is part of it, so another user never sees state that a page kept for the previous one.
+  const transitionKey = user ? `${user.id}:${location.pathname}` : 'auth'
+
+  // A new page starts at its top. Back and Forward ("POP") are left to the browser.
+  // Only the key matters here: choosing a filter also navigates, but must not scroll.
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [transitionKey])
+
   // Wait for /auth/me before choosing a route, so a refresh never flashes the login page.
   if (!isReady) {
     return <LoadingScreen error={initError} onRetry={refreshUser} />
   }
 
-  // Login and register share one key: AuthLayout stays mounted and animates only the form.
-  // The key follows `user`, so sending a guest from "/" to "/login" is not animated as a page change.
-  // The id is part of it, so another user never sees state that a page kept for the previous one.
-  const transitionKey = user ? `${user.id}:${location.pathname}` : 'auth'
   return (
     <AppShell>
       {/* No exit animation: the route guards empty the old page as soon as `user` changes, so an exit
@@ -48,6 +58,8 @@ function AppRoutes() {
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/proposals/new" element={<NewProposalPage />} />
+            <Route path="/proposals/:id" element={<ProposalPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

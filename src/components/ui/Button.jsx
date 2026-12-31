@@ -11,6 +11,13 @@ const VARIANTS = {
   danger: 'bg-crimson-ink text-white hover:bg-crimson',
 }
 
+const BASE_CLASS = 'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-colors duration-150'
+
+/** For a <Link> that looks like a button. */
+export function getButtonClass(variant = 'primary', className) {
+  return cn(BASE_CLASS, VARIANTS[variant], className)
+}
+
 /** Extra props (such as aria-label, or those Radix adds) go to the <button>. */
 export default function Button({
   variant = 'primary', loading = false, disabled = false, type = 'button', className, children, ...props
@@ -24,8 +31,8 @@ export default function Button({
       whileTap={isDisabled ? undefined : { scale: 0.975 }}
       transition={springs.press}
       className={cn(
-        'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold',
-        'transition-colors duration-150 disabled:cursor-not-allowed',
+        BASE_CLASS,
+        'disabled:cursor-not-allowed',
         disabled && !loading && 'opacity-50',
         VARIANTS[variant],
         className,

@@ -25,6 +25,13 @@ const ERROR_MESSAGES = {
   [ERROR_CODES.INTERNAL]: 'שגיאת שרת בלתי צפויה, נא לנסות שוב.',
 }
 
+// The general texts of these codes talk about logging in, or about no specific thing.
+export const PROPOSAL_ERROR_MESSAGES = {
+  [ERROR_CODES.VALIDATION_FAILED]: 'השרת לא קיבל את הבקשה. נא לבדוק את הפרטים ולנסות שוב.',
+  [ERROR_CODES.TOO_MANY_ATTEMPTS]: 'פורסמו כמה הצעות בזמן קצר. נא להמתין דקה ולפרסם שוב.',
+  [ERROR_CODES.NOT_FOUND]: 'ההצעה לא נמצאה.',
+}
+
 export const NETWORK_ERROR_MESSAGE = 'אין חיבור לשרת. נא לבדוק שהשרת פועל ולנסות שוב.'
 
 export function getErrorMessage(errorCode) {

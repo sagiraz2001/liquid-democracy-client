@@ -44,7 +44,7 @@ export default function CrewPassModal({ user, open, onOpenChange }) {
         <PassRow label="חיבור">
           <Badge tone="emerald">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald" />
-            פעיל, בעוגיית HttpOnly
+            מחובר ומאובטח
           </Badge>
         </PassRow>
       </dl>
