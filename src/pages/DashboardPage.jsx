@@ -10,6 +10,8 @@ import Alert from '../components/ui/Alert.jsx'
 import Button, { getButtonClass } from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import DropdownSelect from '../components/ui/DropdownSelect.jsx'
+import { StaggerItem } from '../components/ui/MotionPrimitives.jsx'
+import Skeleton from '../components/ui/Skeleton.jsx'
 import { STATUSES, TOPIC_LABELS, getStatus, getTopicByLabel } from '../constants/proposals.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getNextProposalChange, useLiveData } from '../hooks/useLiveData.js'
@@ -40,20 +42,21 @@ function EmptyBoard({ hasFilters, onClear }) {
   )
 }
 
+/** The filters, one group title and three cards, in their real sizes. */
 function BoardSkeleton() {
   return (
-    <div role="status" className="space-y-3">
+    <div role="status" className="mt-6 space-y-3">
       <span className="sr-only">טוענים את ההצעות…</span>
-      <div className="mb-8 h-40 animate-pulse rounded-2xl border border-hairline bg-porcelain motion-reduce:animate-none" />
-      {[1, 2, 3].map((key) => (
-        <div key={key} className="h-36 animate-pulse rounded-2xl border border-hairline bg-porcelain motion-reduce:animate-none" />
-      ))}
+      <Skeleton className="mb-8 h-75 rounded-2xl md:h-41" />
+      <Skeleton className="h-7 w-24" />
+      {[1, 2, 3].map((key) => <Skeleton key={key} className="h-70 rounded-2xl sm:h-46" />)}
     </div>
   )
 }
 
 /** The server already sorted the list by status, so grouping keeps its order. */
 function ProposalGroups({ proposals, backTo }) {
+  let index = 0 // Of the card in the whole list, so the cards enter one after another across the groups.
   return STATUSES.map(({ value, plural }) => {
     const group = proposals.filter(({ status }) => status === value)
     if (group.length === 0) return null
@@ -61,7 +64,11 @@ function ProposalGroups({ proposals, backTo }) {
       <section key={value} aria-label={`הצעות ${plural}`} className="mb-8 last:mb-0">
         <h2 className="mb-3 text-lg font-semibold">{plural}</h2>
         <ul className="space-y-3">
-          {group.map((proposal) => <li key={proposal.id}><ProposalCard proposal={proposal} backTo={backTo} /></li>)}
+          {group.map((proposal) => (
+            <li key={proposal.id}>
+              <StaggerItem index={index++}><ProposalCard proposal={proposal} backTo={backTo} /></StaggerItem>
+            </li>
+          ))}
         </ul>
       </section>
     )
@@ -113,15 +120,15 @@ export default function DashboardPage() {
         </Card>
       )}
 
+      {!data && isLoading && <BoardSkeleton />}
       <div className={data ? 'mt-8' : 'mt-6'} aria-busy={isLoading}>
         {error && (
           <Alert className="mb-6" action={<Button variant="secondary" className="h-10" onClick={retry}>נסו שוב</Button>}>
             {data ? 'הרשימה לא התעדכנה.' : 'ההצעות לא נטענו.'} {error.message}
           </Alert>
         )}
-        {!data && isLoading && <BoardSkeleton />}
         {data && (
-          <div className={cn('transition-opacity duration-150', isLoading && 'opacity-50')}>
+          <div className={cn('transition-opacity duration-180', isLoading && 'opacity-50')}>
             {data.proposals.length === 0
               ? <EmptyBoard hasFilters={Boolean(status || topic)} onClear={() => changeFilters({ status: '', topic: '' })} />
               : <ProposalGroups proposals={data.proposals} backTo={`/${search}`} />}

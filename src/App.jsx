@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Provider as TooltipProvider } from '@radix-ui/react-tooltip'
-import { MotionConfig } from 'framer-motion'
-import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { MotionConfig, useReducedMotion } from 'framer-motion'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import AppShell from './components/layout/AppShell.jsx'
 import AuthLayout from './components/layout/AuthLayout.jsx'
@@ -16,11 +16,13 @@ import NewProposalPage from './pages/NewProposalPage.jsx'
 import ProposalPage from './pages/ProposalPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
+// The browser would return to the old position after a refresh and on Back. Every page starts at its top.
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+
 function AppRoutes() {
   const { user, isInitializing, initError, refreshUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const navigationType = useNavigationType()
   const isReady = !isInitializing && !initError
   const hasShownPage = useRef(false)
   const userId = user?.id
@@ -35,11 +37,11 @@ function AppRoutes() {
   // The id is part of it, so another user never sees state that a page kept for the previous one.
   const transitionKey = user ? `${user.id}:${location.pathname}` : 'auth'
 
-  // A new page starts at its top. Back and Forward ("POP") are left to the browser.
-  // Only the key matters here: choosing a filter also navigates, but must not scroll.
-  useEffect(() => {
-    if (navigationType !== 'POP') window.scrollTo(0, 0)
-  }, [transitionKey])
+  // On the first load, on every new page and for a new user. A layout effect runs before the browser draws,
+  // so the old position is never seen. Choosing a filter changes only the search part, so it does not scroll.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname, userId])
 
   // Another tab can replace the user without this tab passing through /login. The new user also
   // starts on the clean dashboard, and not on the page of the previous one.
@@ -80,8 +82,10 @@ function AppRoutes() {
 
 /** main.jsx adds BrowserRouter; tests use MemoryRouter instead. */
 export default function App() {
+  // reducedMotion="user" alone stops only movement. skipAnimations also stops the charts and the counting numbers.
+  const prefersReducedMotion = useReducedMotion()
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user" skipAnimations={prefersReducedMotion ?? undefined}>
       <TooltipProvider delayDuration={250}>
         <AuthProvider>
           <AppRoutes />

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { PlaneTakeoff, Undo2 } from 'lucide-react'
 import { BRAND_NAME, BRAND_SUBTITLE } from '../../constants/brand.js'
-import { springs } from '../ui/MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
 import AirFlowEmblem from './AirFlowEmblem.jsx'
 import RelayDiagram from './RelayDiagram.jsx'
 import { RULES } from './relayData.js'
@@ -60,7 +60,7 @@ export default function FlightDeckPanel() {
             >
               <motion.div
                 variants={CARD_VARIANTS}
-                transition={springs.press}
+                transition={TRANSITIONS.press}
                 className="relative overflow-hidden rounded-2xl border border-white/14 bg-ink/78 px-6 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_18px_44px_-16px_rgb(0_0_0/0.55)] transition-[border-color] duration-200 group-hover:border-sky-bright/60 short:px-5 short:py-3.5"
               >
                 <span aria-hidden="true" className="glass-sheen" />

@@ -1,7 +1,7 @@
 import { ShieldCheck } from 'lucide-react'
 import { isRecaptchaEnabled } from '../utils/recaptcha.js'
 
-const LINK_CLASS = 'underline underline-offset-2 hover:text-ink'
+const LINK_CLASS = 'underline underline-offset-2 hover:text-ink hover:decoration-2'
 
 /** Google requires this notice, with both links, because its floating badge is hidden. */
 export default function RecaptchaNotice() {

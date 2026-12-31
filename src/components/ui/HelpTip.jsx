@@ -8,8 +8,8 @@ export default function HelpTip({ label, children }) {
       <button
         type="button"
         aria-label={`הסבר: ${label}`}
-        // The pseudo-element makes the small icon easy to tap.
-        className="relative grid size-5 place-items-center rounded-full text-ink-muted after:absolute after:-inset-3 hover:text-ink"
+        // The pseudo-element makes the small icon easy to tap. The margin keeps the hover surface out of the layout.
+        className="relative -m-1 grid size-7 place-items-center rounded-lg text-ink-muted transition-colors duration-160 after:absolute after:-inset-2 hover:bg-ink/7 hover:text-ink"
       >
         <CircleHelp aria-hidden="true" className="size-4.5" />
       </button>

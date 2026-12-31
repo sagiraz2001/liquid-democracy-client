@@ -2,7 +2,8 @@ import { useId, useState } from 'react'
 import { motion } from 'framer-motion'
 import { STATUSES } from '../../constants/proposals.js'
 import { cn } from '../../utils/cn.js'
-import { springs } from '../ui/MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
+import { CONTROL_CLASS, IDLE_CLASS, SOLID_CLASS } from '../ui/controlStyles.js'
 import Tooltip from '../ui/Tooltip.jsx'
 
 /**
@@ -25,7 +26,7 @@ export default function StatusBar({ counts, value, onChange }) {
         className="flex h-6 origin-right gap-1 overflow-hidden rounded-lg bg-ink/6"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        transition={TRANSITIONS.draw}
       >
         {segments.map(({ value: status, countKey, plural, color }) => {
           const count = counts[countKey]
@@ -34,7 +35,7 @@ export default function StatusBar({ counts, value, onChange }) {
             <Tooltip key={status} content={summary}>
               <motion.button
                 layout
-                transition={springs.glide}
+                transition={TRANSITIONS.status}
                 type="button"
                 aria-label={summary}
                 aria-pressed={status === value}
@@ -44,7 +45,7 @@ export default function StatusBar({ counts, value, onChange }) {
                 // The minimum keeps a status with few proposals large enough to click.
                 style={{ flexGrow: count }}
                 className={cn(
-                  'min-w-6 basis-0 rounded-sm transition-opacity duration-150 focus-visible:-outline-offset-2 focus-visible:outline-ink',
+                  'min-w-6 basis-0 rounded-sm transition-opacity duration-180 focus-visible:-outline-offset-2 focus-visible:outline-ink',
                   color,
                   highlighted && highlighted !== status && 'opacity-35',
                 )}
@@ -58,22 +59,25 @@ export default function StatusBar({ counts, value, onChange }) {
         {choices.map(({ value: status, countKey, plural, color }) => {
           const isSelected = status === value
           return (
-            <button
+            <motion.button
               key={countKey}
+              whileTap={{ scale: 0.985 }}
+              transition={TRANSITIONS.tap}
               type="button"
               aria-pressed={isSelected}
               onClick={() => onChange(status)}
               onPointerEnter={() => setHovered(status)}
               onPointerLeave={() => setHovered('')}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-xl border px-3.5 transition-colors duration-150',
-                isSelected ? 'border-ink bg-ink font-medium text-white' : 'border-hairline bg-porcelain hover:border-ink/35',
+                CONTROL_CLASS,
+                'flex h-11 items-center gap-2 rounded-xl px-3.5',
+                isSelected ? cn(SOLID_CLASS, 'font-medium') : IDLE_CLASS,
               )}
             >
               {color && <span aria-hidden="true" className={cn('size-2.5 rounded-sm ring-1 ring-white/50', color)} />}
               {plural}{' '}
               <span className={cn('font-mono text-sm tabular-nums', !isSelected && 'text-ink-muted')}>{counts[countKey]}</span>
-            </button>
+            </motion.button>
           )
         })}
       </div>

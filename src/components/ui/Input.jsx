@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
 import FieldMark from './FieldMark.jsx'
 import FieldMessage from './FieldMessage.jsx'
-import { springs } from './MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
 
 /**
  * Controlled text input. type="password" adds a show/hide button.
@@ -74,7 +74,7 @@ export default function Input({ label, hint, describedById, icon: Icon, error, s
                 initial={{ opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.08 } }}
-                transition={springs.press}
+                transition={TRANSITIONS.press}
               >
                 <ToggleIcon aria-hidden="true" className="size-4.5" />
               </motion.span>

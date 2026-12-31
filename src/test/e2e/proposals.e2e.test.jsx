@@ -218,9 +218,9 @@ describe('proposal page', () => {
     const items = within(document.querySelector('main ol')).getAllByRole('listitem')
     expect(items.map((item) => item.querySelector('p').textContent)).toEqual(['פורסמה', 'פתיחת הצבעה', 'סיום הצבעה'])
     expect(screen.queryAllByRole('progressbar')).toHaveLength(proposal.status === 'OPEN' ? 1 : 0)
-    // Voting does not exist yet, and a published proposal cannot be changed.
-    expect(screen.getByText('ההצבעה באתר עדיין לא זמינה.')).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
+    // Nobody can change a published proposal. The only actions are voting, and the "?" explanations.
+    const buttons = within(screen.getByRole('main')).queryAllByRole('button').filter((button) => !button.ariaLabel?.startsWith('הסבר'))
+    expect(buttons.map((button) => button.textContent)).toEqual(proposal.status === 'OPEN' ? ['בעד', 'נגד'] : [])
   })
 
   it('keeps line breaks and works without a department', async () => {

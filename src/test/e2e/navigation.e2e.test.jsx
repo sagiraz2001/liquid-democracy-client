@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App.jsx'
 import { PASSWORD, USER, callsTo, makeProposal, mockAccountServer, renderApp, visitedPaths } from '../helpers.jsx'
 
@@ -261,5 +261,49 @@ describe('NAV-10', () => {
       expect(window.location.pathname + window.location.search).toBe('/')
       cleanup()
     })
+  })
+})
+
+describe('scroll position', () => {
+  const TOP = { top: 0, left: 0, behavior: 'instant' }
+  afterEach(() => vi.restoreAllMocks())
+
+  it('takes the scroll position over from the browser', () => {
+    expect(window.history.scrollRestoration).toBe('manual')
+  })
+
+  it.each(['/', '/proposals/1', '/login'])('starts at the top when %s is loaded or refreshed', async (path) => {
+    const scroll = vi.spyOn(window, 'scrollTo')
+    openAs(path)
+    expect(scroll).toHaveBeenCalledWith(TOP) // Already with the loading screen.
+    await screen.findByRole('heading', { level: 1 })
+    scroll.mock.calls.forEach((args) => expect(args).toEqual([TOP]))
+  })
+
+  it('starts every page at the top, also on Back, but does not scroll when a filter is chosen', async () => {
+    const { setSession } = openAs('/')
+    cleanup()
+    setSession(USER.email)
+    window.history.replaceState(null, '', '/')
+    const scroll = vi.spyOn(window, 'scrollTo')
+    const user = userEvent.setup()
+    render(<BrowserRouter><App /></BrowserRouter>)
+    await findDashboard()
+
+    scroll.mockClear()
+    await user.click(await screen.findByRole('button', { name: /^פתוחות \d/ }))
+    await waitFor(() => expect(window.location.search).toBe('?status=OPEN'))
+    expect(scroll).not.toHaveBeenCalled()
+
+    await user.click(await screen.findByRole('link', { name: 'הצעה פתוחה' }))
+    await findHeading('הצעה פתוחה')
+    expect(scroll.mock.calls).toEqual([[TOP]])
+
+    scroll.mockClear()
+    act(() => window.history.back())
+    await findDashboard()
+    expect(scroll.mock.calls).toEqual([[TOP]])
+    cleanup()
+    window.history.replaceState(null, '', '/')
   })
 })

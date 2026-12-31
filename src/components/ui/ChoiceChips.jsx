@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn.js'
+import { CONTROL_CLASS, IDLE_CLASS, SOLID_CLASS } from './controlStyles.js'
 
 /** One choice out of a few, as chips. Real radio buttons, so the arrow keys work. */
 export default function ChoiceChips({ name, label, options, value, onChange, help, className }) {
@@ -14,11 +15,12 @@ export default function ChoiceChips({ name, label, options, value, onChange, hel
           <label
             key={option.value}
             className={cn(
-              'relative grid h-11 cursor-pointer place-items-center rounded-xl border px-4 transition-colors duration-150',
+              CONTROL_CLASS,
+              'relative grid h-11 place-items-center rounded-xl px-4 active:scale-[0.985] motion-reduce:active:scale-100',
               'has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-sky',
               option.value === value
-                ? 'border-ink bg-ink font-medium text-white'
-                : 'border-field bg-porcelain hover:border-ink/70',
+                ? cn(SOLID_CLASS, 'font-medium')
+                : cn(IDLE_CLASS, 'border-field not-disabled:hover:border-ink'),
             )}
           >
             <input

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarClock, Tags } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { CalendarClock, Tags } from 'lucide-react'
 import { toast } from 'sonner'
 import { proposalsApi } from '../api/apiClient.js'
 import PublishDialog from '../components/proposals/PublishDialog.jsx'
+import BackLink from '../components/ui/BackLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import ChoiceChips from '../components/ui/ChoiceChips.jsx'
 import DropdownSelect from '../components/ui/DropdownSelect.jsx'
@@ -74,10 +75,7 @@ export default function NewProposalPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-3 pt-8 pb-16">
-      <Link to="/" className="mb-4 inline-flex h-11 items-center gap-2 rounded-lg pe-3 font-medium text-ink-muted hover:text-ink">
-        <ArrowRight aria-hidden="true" className="size-4.5" />
-        חזרה להצעות
-      </Link>
+      <BackLink to="/">חזרה להצעות</BackLink>
       <h1 className="text-3xl font-semibold">הצעה חדשה</h1>
       <p className="mt-1 mb-6 text-ink-muted">כל עובדי AirFlow יראו את ההצעה ואת שמכם.</p>
 

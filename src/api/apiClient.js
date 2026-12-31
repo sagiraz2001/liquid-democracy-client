@@ -1,4 +1,7 @@
-import { ERROR_CODES, NETWORK_ERROR_MESSAGE, PROPOSAL_ERROR_MESSAGES, getErrorMessage } from '../constants/errorCodes.js'
+import {
+  CODES_WITH_SERVER_MESSAGE, ERROR_CODES, NETWORK_ERROR_MESSAGE, PROPOSAL_ERROR_MESSAGES, VOTE_ERROR_MESSAGES,
+  VOTE_NETWORK_ERROR_MESSAGE, getErrorMessage,
+} from '../constants/errorCodes.js'
 import { syncServerClock } from '../utils/serverClock.js'
 
 const TIMEOUT_MS = 15000
@@ -19,9 +22,12 @@ export function setSessionExpiredHandler(handler) {
   handleSessionExpired = handler
 }
 
-/** `messages` can replace the general Hebrew message of an error code where a clearer one is needed. */
-async function request(method, path, body, messages = {}) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+function getUrl(path) {
+  return (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080') + path
+}
+
+/** `messages` and `networkMessage` can replace the general Hebrew texts where clearer ones are needed. */
+async function request(method, path, body, messages = {}, networkMessage = NETWORK_ERROR_MESSAGE) {
   const options = {
     method,
     // The browser stores and sends the HttpOnly session cookie. JavaScript never sees it.
@@ -36,9 +42,9 @@ async function request(method, path, body, messages = {}) {
 
   let response
   try {
-    response = await fetch(baseUrl + path, options)
+    response = await fetch(getUrl(path), options)
   } catch {
-    throw new ApiError(null, NETWORK_ERROR_MESSAGE)
+    throw new ApiError(null, networkMessage)
   }
 
   // Some failures (such as a rejected CORS origin) are not JSON.
@@ -55,8 +61,8 @@ async function request(method, path, body, messages = {}) {
   if (code === ERROR_CODES.INVALID_TOKEN && path !== '/auth/me') {
     handleSessionExpired?.()
   }
-  // The contract's `message` explains exactly which value was rejected, in Hebrew.
-  const serverMessage = code === ERROR_CODES.VALIDATION_FAILED && data?.message
+  // The contract's `message` explains exactly what was rejected, in Hebrew.
+  const serverMessage = CODES_WITH_SERVER_MESSAGE.includes(code) && data?.message
   throw new ApiError(code, serverMessage || messages[code] || getErrorMessage(code))
 }
 
@@ -87,9 +93,21 @@ export const teamApi = {
 }
 
 async function requestProposal(method, path, body) {
-  const { proposal } = await request(method, path, body, PROPOSAL_ERROR_MESSAGES)
-  requireData(proposal)
-  return proposal
+  const { proposal, serverTime } = await request(method, path, body, PROPOSAL_ERROR_MESSAGES)
+  requireData(proposal && hasVotes(proposal))
+  return { ...proposal, serverTime }
+}
+
+function hasVotes({ tally, myVote }) {
+  return Boolean(tally && myVote)
+}
+
+/** The answer has the new `status`, `tally` and `myVote`, and the `serverTime` they are correct for. */
+async function requestVote(method, id, body) {
+  const path = `/proposals/${encodeURIComponent(id)}/vote`
+  const answer = await request(method, path, body, VOTE_ERROR_MESSAGES, VOTE_NETWORK_ERROR_MESSAGE)
+  requireData(hasVotes(answer))
+  return answer
 }
 
 export const proposalsApi = {
@@ -100,9 +118,14 @@ export const proposalsApi = {
     if (topic) params.set('topic', topic)
     const query = params.size ? `?${params}` : ''
     const { proposals, counts } = await request('GET', `/proposals${query}`)
-    requireData(Array.isArray(proposals) && counts)
+    requireData(Array.isArray(proposals) && proposals.every(hasVotes) && counts)
     return { proposals, counts }
   },
+  /** `serverTime` is added to the proposal: the moment its status and results are correct for. */
   get: (id) => requestProposal('GET', `/proposals/${encodeURIComponent(id)}`),
   publish: (details) => requestProposal('POST', '/proposals', details),
+  vote: (id, choice) => requestVote('PUT', id, { choice }),
+  cancelVote: (id) => requestVote('DELETE', id),
+  /** For EventSource, which opens its own connection. See useProposalStream. */
+  streamUrl: (id) => getUrl(`/proposals/${encodeURIComponent(id)}/stream`),
 }

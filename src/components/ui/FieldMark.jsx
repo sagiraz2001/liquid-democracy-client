@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { CircleAlert, CircleCheck } from 'lucide-react'
-import { springs } from './MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
 
 const MARKS = {
   valid: { Icon: CircleCheck, label: 'תקין', color: 'text-emerald' },
@@ -25,7 +25,7 @@ export default function FieldMark({ status }) {
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.07 } }}
-            transition={springs.press}
+            transition={TRANSITIONS.press}
           >
             <mark.Icon aria-hidden="true" className="size-4.5" />
           </motion.span>

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { springs } from '../ui/MotionPrimitives.jsx'
+import { TRANSITIONS } from '../../motion/tokens.js'
 import { cn } from '../../utils/cn.js'
 import ChartLines from './ChartLines.jsx'
 import { ROUTES, WAYPOINTS, WING, findHighlight } from './relayData.js'
@@ -64,7 +64,7 @@ function Route({ route, state }) {
             opacity={state === 'dimmed' ? 0.25 : 1}
             initial={false}
             animate={{ scale: isActive ? 1.35 : 1 }}
-            transition={springs.press}
+            transition={TRANSITIONS.press}
           />
         </g>
       ))}
@@ -88,12 +88,12 @@ function Waypoint({ waypoint, isActive, showLabel, onHover, onFocus }) {
     <g transform={`translate(${x} ${y})`} data-waypoint={id} className="outline-none" {...interaction}>
       <circle r="36" fill="transparent" />
       {/* Soft glow: three faint discs, one inside the other */}
-      <motion.g className={FILLS[kind]} initial={false} animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.6 }} transition={springs.panel}>
+      <motion.g className={FILLS[kind]} initial={false} animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.6 }} transition={TRANSITIONS.panel}>
         <circle r="26" opacity="0.1" />
         <circle r="19" opacity="0.14" />
         <circle r="13" opacity="0.2" />
       </motion.g>
-      <motion.g initial={false} animate={{ scale: isActive ? 1.3 : 1 }} transition={springs.press}>
+      <motion.g initial={false} animate={{ scale: isActive ? 1.3 : 1 }} transition={TRANSITIONS.press}>
         {id === 'result' ? (
           <>
             <circle r="14" className="stroke-white" strokeOpacity="0.4" />
