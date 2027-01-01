@@ -104,8 +104,8 @@ describe('A. Voting', () => {
 
     expect(button('בעד')).toHaveAttribute('aria-pressed', 'true')
     expect(button('נגד')).toHaveAttribute('aria-pressed', 'false')
-    await waitFor(() => expect(cells('FOR')).toEqual(['בעד', '5', '5', '25%']))
-    await waitFor(() => expect(readout()).toBe('7 / 2035% הצביעו'))
+    await waitFor(() => expect(cells('FOR')).toEqual(['בעד', '5', '0', '5', '25%']))
+    await waitFor(() => expect(readout()).toBe('7 / 2035% נספרו'))
     expect(slice('FOR')).toHaveAttribute('aria-label', 'בעד: 5 עובדי AirFlow, 25%')
     expect(button('ביטול ההצבעה האישית')).toBeInTheDocument()
   })
@@ -117,8 +117,8 @@ describe('A. Voting', () => {
     await user.click(button('נגד'))
     expect(await screen.findByText('הצבעת ישירות: נגד')).toBeInTheDocument()
     expect(votesSent(server).map(bodyOf)).toEqual([{ choice: 'AGAINST' }])
-    await waitFor(() => expect(cells('FOR')[2]).toBe('4'))
-    await waitFor(() => expect(cells('AGAINST')[2]).toBe('3'))
+    await waitFor(() => expect(cells('FOR')[3]).toBe('4'))
+    await waitFor(() => expect(cells('AGAINST')[3]).toBe('3'))
     await waitFor(() => expect(screen.queryByText('הצבעת ישירות: בעד')).not.toBeInTheDocument())
   })
 
@@ -141,7 +141,7 @@ describe('A. Voting', () => {
     expect(votesSent(server)[0][1].body).toBeUndefined()
     await waitFor(() => expect(screen.queryByRole('button', { name: 'ביטול ההצבעה האישית' })).not.toBeInTheDocument())
     expect(button('בעד')).toHaveAttribute('aria-pressed', 'false')
-    await waitFor(() => expect(cells('FOR')[2]).toBe('4'))
+    await waitFor(() => expect(cells('FOR')[3]).toBe('4'))
   })
 
   it.each([
@@ -302,9 +302,9 @@ describe('C. Live results', () => {
     const requests = server.mock.calls.length
     scroll.mockClear()
     for (const votesFor of [5, 9, 12]) act(() => FakeEventSource.last.send(liveEvent({ votesFor, votesAgainst: 3 })))
-    await waitFor(() => expect(cells('FOR')).toEqual(['בעד', '12', '12', '60%']))
-    await waitFor(() => expect(readout()).toBe('15 / 2075% הצביעו'))
-    expect(cells('NOT_COUNTED')).toEqual(['טרם נספרו', '—', '5', '25%'])
+    await waitFor(() => expect(cells('FOR')).toEqual(['בעד', '12', '0', '12', '60%']))
+    await waitFor(() => expect(readout()).toBe('15 / 2075% נספרו'))
+    expect(cells('NOT_COUNTED')).toEqual(['טרם נספרו', '—', '—', '5', '25%'])
     expect(slice('FOR').ownerSVGElement).toBe(chart)
     expect(['FOR', 'AGAINST', 'NOT_COUNTED'].map(slice)).toEqual(slices)
     expect(server.mock.calls).toHaveLength(requests)
@@ -317,20 +317,23 @@ describe('C. Live results', () => {
     await openLive()
     act(() => FakeEventSource.last.send(liveEvent({ votesFor: 9 })))
     act(() => FakeEventSource.last.send(liveEvent({ votesFor: 1, serverTime: new Date(Date.now() - 5000).toISOString() })))
-    await waitFor(() => expect(cells('FOR')[2]).toBe('9'))
+    await waitFor(() => expect(cells('FOR')[3]).toBe('9'))
     const current = { ...makeProposal(), serverTime: '2027-01-01T10:00:01Z', myVote: makeMyVote('FOR') }
     const older = { ...current, serverTime: '2027-01-01T10:00:00.900Z', myVote: makeMyVote() }
     expect(getNewestProposal(current, older)).toBe(current)
     expect(getNewestProposal(older, current)).toBe(current)
-    // A live update says nothing about my vote. One from another tab still counts, beside the newer results.
+    // My vote has its own time. One from another tab still counts, beside the newer results.
     const live = applyResult(older, { status: 'OPEN', tally: makeTally({ votesFor: 8 }), serverTime: '2027-01-01T10:00:05Z' })
     const both = getNewestProposal(live, { ...current, tally: makeTally({ votesFor: 1 }) })
     expect([both.myVote.choice, both.tally.forTotal]).toEqual(['FOR', 8])
     expect(getNewestProposal(both, older)).toBe(both)
-    // A late vote answer still tells what my vote is, but not the current totals.
-    const merged = applyResult(current, { status: 'OPEN', tally: makeTally({ votesFor: 3 }), myVote: makeMyVote('AGAINST'), serverTime: older.serverTime })
+    // A vote answer that is older than the results, but newer than my vote, changes only my vote.
+    const answer = { status: 'OPEN', tally: makeTally({ votesFor: 3 }), myVote: makeMyVote('AGAINST'), serverTime: '2027-01-01T10:00:02Z' }
+    const merged = applyResult(both, answer)
     expect(merged.myVote.choice).toBe('AGAINST')
-    expect(merged.tally).toBe(current.tally)
+    expect(merged.tally).toBe(both.tally)
+    // And one that is older than my vote changes nothing: since Stage 4 every live update tells my vote too.
+    expect(applyResult(current, { ...answer, serverTime: older.serverTime }).myVote.choice).toBe('FOR')
   })
 
   it('VFE-11 closes the connection and the voting on the final event', async () => {
@@ -345,7 +348,7 @@ describe('C. Live results', () => {
     expect(await screen.findByText('הצבעת בהצעה זו: בעד')).toBeInTheDocument()
     expect(await screen.findByText('תוצאה נעולה')).toBeInTheDocument()
     await waitFor(() => expect(document.querySelector('[aria-pressed]')).toBeNull())
-    await waitFor(() => expect(cells('FOR')[2]).toBe('8'))
+    await waitFor(() => expect(cells('FOR')[3]).toBe('8'))
     expect(slice('FOR').ownerSVGElement).toBe(chart)
     expect(FakeEventSource.all).toHaveLength(1)
   })
@@ -371,7 +374,7 @@ describe('C. Live results', () => {
     state.others = { votesFor: 11, votesAgainst: 2 }
     const before = callsTo(server, PATH).length
     await change('visible')
-    await waitFor(() => expect(cells('FOR')[2]).toBe('11'))
+    await waitFor(() => expect(cells('FOR')[3]).toBe('11'))
     expect(callsTo(server, PATH)).toHaveLength(before + 1)
     expect(FakeEventSource.active).toHaveLength(statusOnReturn === 'OPEN' ? 1 : 0)
     expect(FakeEventSource.all).toHaveLength(statusOnReturn === 'OPEN' ? 2 : 1)
@@ -391,7 +394,7 @@ describe('C. Live results', () => {
     state.others = { votesFor: 9, votesAgainst: 2 }
     await tick(10000)
     await tick(500)
-    expect(cells('FOR')[2]).toBe('9')
+    expect(cells('FOR')[3]).toBe('9')
     expect(callsTo(server, PATH)).toHaveLength(2)
     expect(FakeEventSource.all).toHaveLength(1) // The browser itself reconnects.
 
@@ -478,7 +481,7 @@ describe('C. Live results', () => {
     first.unmount()
     renderApp(PATH)
     expect(await screen.findByText('הצבעת ישירות: נגד')).toBeInTheDocument()
-    expect(cells('AGAINST')).toEqual(['נגד', '3', '3', '15%'])
+    expect(cells('AGAINST')).toEqual(['נגד', '3', '0', '3', '15%'])
     server.mock.calls.forEach(([, options]) => expect(options.credentials).toBe('include'))
     FakeEventSource.all.forEach(({ options }) => expect(options.withCredentials).toBe(true))
   })
@@ -524,9 +527,9 @@ describe('D. The chart', () => {
   })
 
   it.each([
-    [{ votesFor: 0 }, '0 / 200% הצביעו'],
-    [{ votesFor: 0, eligibleVoters: 0 }, '0 / 00% הצביעו'],
-    [{ votesFor: 20 }, '20 / 20100% הצביעו'],
+    [{ votesFor: 0 }, '0 / 200% נספרו'],
+    [{ votesFor: 0, eligibleVoters: 0 }, '0 / 00% נספרו'],
+    [{ votesFor: 20 }, '20 / 20100% נספרו'],
   ])('VFE-14 the middle of the ring for %j', async (votes, text) => {
     serveProposal({}, { [PATH]: () => ok({ proposal: makeProposal({ id: 7, tally: makeTally(votes) }), serverTime: now() }) })
     renderApp(PATH)
@@ -541,7 +544,7 @@ describe('D. The chart', () => {
     serveProposal()
     const { user } = renderApp(PATH)
     await screen.findByRole('heading', { level: 2, name: 'תוצאות בזמן אמת' })
-    const summary = '6 / 2030% הצביעו'
+    const summary = '6 / 2030% נספרו'
     const expectHighlight = async () => {
       await waitFor(() => expect(readout()).toBe(text))
       expect([...document.querySelectorAll('[data-highlighted]')].map(({ dataset }) => dataset.row)).toEqual([key])
@@ -620,9 +623,9 @@ describe('E. Dashboard and texts', () => {
 
   it.each([
     ['הקול שלי', 'ניתן להצביע בעד או נגד, לשנות בחירה או לבטל אותה בכל רגע כל עוד ההצבעה פתוחה.'],
-    ['ביטול ההצבעה האישית', "ביטול ההצבעה מסיר את הבחירה האישית שלך — הקול יחזור למצב 'טרם נספר' עד שתצביעו שוב."],
+    ['ביטול ההצבעה האישית', "ביטול ההצבעה מסיר את הבחירה האישית שלך — הקול יחזור למצב 'טרם נספר'."],
     ['תוצאות בזמן אמת', 'התוצאות מתעדכנות אוטומטית ברגע שעובדי AirFlow מצביעים, ללא צורך ברענון העמוד.'],
-    ['סך הכול קולות', 'כולל הצבעות ישירות, ובהמשך יכלול גם קולות שהואצלו לנציגים ב-AirFlow.'],
+    ['דרך האצלה', 'קולות של עובדי AirFlow שזרמו לצד זה דרך נציג או שרשרת האצלה.'],
   ])('VFE-18 explains "%s" on hover, on a tap, and closes on Escape', async (label, text) => {
     serveProposal({}, { choice: 'FOR' })
     renderApp(PATH)

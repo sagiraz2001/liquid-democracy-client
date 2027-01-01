@@ -30,8 +30,8 @@ export default function ProposalPageSkeleton() {
       <div className="min-w-0 space-y-6">
         <Card>
           <TitleSkeleton />
-          <Skeleton className="h-23 rounded-xl sm:h-19" />
-          <div className="mt-4 mb-10 grid grid-cols-2 gap-3">
+          <Skeleton className="h-30 rounded-2xl sm:h-25" />
+          <div className="mt-4 mb-13 grid grid-cols-2 gap-3 sm:mb-10">
             <Skeleton className="h-14 rounded-xl" />
             <Skeleton className="h-14 rounded-xl" />
           </div>

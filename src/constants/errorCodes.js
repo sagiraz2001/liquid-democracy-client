@@ -14,6 +14,10 @@ export const ERROR_CODES = {
   VOTING_ENDED: 12,
   TOO_MANY_VOTES: 13,
   TOO_MANY_STREAMS: 14,
+  SELF_DELEGATION: 15,
+  DELEGATION_CYCLE: 16,
+  DELEGATE_NOT_FOUND: 17,
+  TOO_MANY_DELEGATIONS: 18,
 }
 
 const ERROR_MESSAGES = {
@@ -31,6 +35,10 @@ const ERROR_MESSAGES = {
   [ERROR_CODES.VOTING_ENDED]: 'מועד ההצבעה הסתיים ולא ניתן לשנות את הקול.',
   [ERROR_CODES.TOO_MANY_VOTES]: 'יותר מדי שינויי הצבעה. נסו שוב בעוד דקה.',
   [ERROR_CODES.TOO_MANY_STREAMS]: 'יותר מדי חלונות פתוחים. סגרו חלון ונסו שוב.',
+  [ERROR_CODES.SELF_DELEGATION]: 'אי אפשר לבחור בעצמך כנציג.',
+  [ERROR_CODES.DELEGATION_CYCLE]: 'בחירה זו יוצרת מעגל האצלה ולכן אינה אפשרית.',
+  [ERROR_CODES.DELEGATE_NOT_FOUND]: 'העובד/ת שנבחר/ה כבר לא מופיע/ה ברשימת עובדי AirFlow.',
+  [ERROR_CODES.TOO_MANY_DELEGATIONS]: 'בוצעו יותר מדי שינויי נציג בזמן קצר. נסו שוב בעוד דקה.',
 }
 
 /** Where the contract promises a Hebrew `message` for the user. */
@@ -58,6 +66,18 @@ export const VOTE_ERROR_MESSAGES = {
 }
 
 export const VOTE_NETWORK_ERROR_MESSAGE = 'לא התקבלה תשובה מהשרת, וייתכן שהבחירה לא נשמרה. בדקו את החיבור ונסו שוב.'
+
+const DELEGATION_FAILED_MESSAGE = 'לא הצלחנו לטפל בבקשה בגלל תקלה בשרת. נסו שוב בעוד רגע.'
+
+// Choosing a delegate is answered in words about delegates.
+export const DELEGATION_ERROR_MESSAGES = {
+  [ERROR_CODES.DATABASE]: DELEGATION_FAILED_MESSAGE,
+  [ERROR_CODES.INTERNAL]: DELEGATION_FAILED_MESSAGE,
+  [ERROR_CODES.TOO_MANY_ATTEMPTS]: ERROR_MESSAGES[ERROR_CODES.TOO_MANY_DELEGATIONS], // From a proxy, without our code
+  [ERROR_CODES.NOT_FOUND]: 'האצלת קול פתוחה רק לעובדי AirFlow שרשומים בקהילה.',
+}
+
+export const DELEGATION_NETWORK_ERROR_MESSAGE = 'לא התקבלה תשובה מהשרת, וייתכן שהשינוי לא נשמר. בדקו את החיבור ונסו שוב.'
 
 export const NETWORK_ERROR_MESSAGE = 'אין חיבור לשרת. נא לבדוק שהשרת פועל ולנסות שוב.'
 

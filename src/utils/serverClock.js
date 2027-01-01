@@ -13,6 +13,11 @@ export function getServerTime() {
   return Date.now() + offset
 }
 
+/** Whether one `serverTime` is before another. An older answer never replaces a newer one. */
+export function isOlder(time, otherTime) {
+  return Date.parse(time) < Date.parse(otherTime)
+}
+
 // One shared timer for all the countdowns on the page.
 const listeners = new Set()
 let timer = null

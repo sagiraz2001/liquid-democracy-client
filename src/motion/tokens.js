@@ -7,10 +7,10 @@ export const EASE_MICRO = [0.4, 0, 0.2, 1]
 
 /** Durations are in seconds. */
 export const TRANSITIONS = {
-  tap: { duration: 0.12, ease: EASE_MICRO },
+  tap: { duration: 0.15, ease: EASE_MICRO },
   press: { duration: 0.16, ease: EASE_MICRO },
   select: { duration: 0.18, ease: EASE_MICRO },
-  readout: { duration: 0.14, ease: EASE_MICRO },
+  readout: { duration: 0.15, ease: EASE_MICRO },
   popover: { duration: 0.16, ease: EASE_FLUID },
   panel: { duration: 0.2, ease: EASE_FLUID }, // Status strips and messages inside the page
   page: { duration: 0.22, ease: EASE_FLUID },
@@ -21,6 +21,9 @@ export const TRANSITIONS = {
   morph: { duration: 0.45, ease: EASE_FLUID }, // The results chart moves to new results
   draw: { duration: 0.55, ease: EASE_FLUID }, // The results chart appears
 }
+
+/** How far a button goes down while it is pressed. */
+export const PRESSED = { scale: 0.98 }
 
 const STAGGER_STEP = 0.035
 const STAGGER_LIMIT = 0.16

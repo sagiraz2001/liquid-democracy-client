@@ -13,16 +13,27 @@ export function reply(status, body) {
 export const ok = (payload = {}) => reply(200, { success: true, errorCode: null, ...payload })
 export const fail = (status, errorCode) => reply(status, { success: false, errorCode })
 
-/** Results as the server sends them. Until delegation exists, the direct and total numbers are equal. */
-export function makeTally({ votesFor = 0, votesAgainst = 0, eligibleVoters = 20, isFinal = false } = {}) {
+/** Results as the server sends them. Without `delegatedFor` and `delegatedAgainst` everybody voted personally. */
+export function makeTally({
+  votesFor = 0, votesAgainst = 0, delegatedFor = 0, delegatedAgainst = 0, eligibleVoters = 20, isFinal = false,
+} = {}) {
   return {
-    forDirect: votesFor, forTotal: votesFor, againstDirect: votesAgainst, againstTotal: votesAgainst,
+    forDirect: votesFor - delegatedFor, forTotal: votesFor,
+    againstDirect: votesAgainst - delegatedAgainst, againstTotal: votesAgainst,
     notCounted: eligibleVoters - votesFor - votesAgainst, eligibleVoters, isFinal,
   }
 }
 
-export function makeMyVote(choice = null) {
-  return { status: choice ? 'VOTED_DIRECT' : 'NOT_COUNTED', choice }
+/** One step of a vote path, as in section 6 of the contract. */
+export const step = (userId, fullName, role, choice = null) => ({ userId, fullName, department: 'הנדסה', role, choice })
+
+/** My vote with no delegate: a personal choice, or nothing. `fields` replaces parts of it. */
+export function makeMyVote(choice = null, fields = {}) {
+  return {
+    status: choice ? 'VOTED_DIRECT' : 'NOT_COUNTED', choice, wasEligible: true, overrodeDelegation: false,
+    notCountedReason: choice ? null : 'NO_DELEGATE', stoppedByOverride: false,
+    path: [step(USER.id, USER.fullName, 'YOU', choice)], ...fields,
+  }
 }
 
 /** One proposal as the server sends it. Times are given in milliseconds from now. */

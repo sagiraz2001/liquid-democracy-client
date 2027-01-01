@@ -34,6 +34,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_RECAPTCHA_SITE_KEY', '')
   vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8080')
   FakeEventSource.all = []
+  FakeEventSource.onCreate = null
   vi.stubGlobal('EventSource', FakeEventSource)
 })
 

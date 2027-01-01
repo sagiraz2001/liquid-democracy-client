@@ -388,11 +388,11 @@ describe('C. Proposal page', () => {
     expect(document.querySelectorAll('main ol li svg')).toHaveLength(doneSteps)
     expect(screen.queryAllByRole('progressbar')).toHaveLength(status === 'פתוחה' ? 1 : 0)
 
-    // Voting is the only thing to do here: no edit, delete or early close.
+    // Voting, or choosing a delegate, is the only thing to do here: no edit, delete or early close.
     const main = within(screen.getByRole('main'))
     const buttons = main.queryAllByRole('button').filter((button) => !button.ariaLabel?.startsWith('הסבר'))
     expect(buttons.map((button) => button.textContent)).toEqual(status === 'פתוחה' ? ['בעד', 'נגד'] : [])
-    expect(main.getAllByRole('link').map((link) => link.textContent)).toEqual(['חזרה להצעות'])
+    expect(main.getAllByRole('link').map((link) => link.textContent)).toEqual(['חזרה להצעות', ...(status === 'פתוחה' ? ['עמוד האצלת הקול'] : [])])
   })
 
   it.each([['ahead', 10 * MINUTE], ['behind', -10 * MINUTE]])('PFE-13 counts down correctly when the device clock is 10 minutes %s', async (name, error) => {

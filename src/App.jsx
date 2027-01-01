@@ -11,6 +11,7 @@ import LoadingScreen from './components/ui/LoadingScreen.jsx'
 import { PageTransition } from './components/ui/MotionPrimitives.jsx'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import DelegationPage from './pages/DelegationPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NewProposalPage from './pages/NewProposalPage.jsx'
 import ProposalPage from './pages/ProposalPage.jsx'
@@ -72,6 +73,7 @@ function AppRoutes() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/proposals/new" element={<NewProposalPage />} />
             <Route path="/proposals/:id" element={<ProposalPage />} />
+            <Route path="/delegation" element={<DelegationPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

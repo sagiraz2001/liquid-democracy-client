@@ -1,3 +1,6 @@
+import { waitFor } from '@testing-library/react'
+import { expect } from 'vitest'
+
 /** Stands in for the browser's EventSource, which jsdom does not have. Tests send the events by hand. */
 export class FakeEventSource {
   static CONNECTING = 0
@@ -5,6 +8,8 @@ export class FakeEventSource {
   static CLOSED = 2
   /** Every connection of the current test, in order. */
   static all = []
+  /** A fake server that answers by itself sets this. */
+  static onCreate = null
 
   constructor(url, options) {
     this.url = url
@@ -12,6 +17,13 @@ export class FakeEventSource {
     this.readyState = FakeEventSource.CONNECTING
     this.listeners = {}
     FakeEventSource.all.push(this)
+    FakeEventSource.onCreate?.(this)
+  }
+
+  /** The newest connection, once there is one: the page opens it a moment after it shows its content. */
+  static async opened() {
+    await waitFor(() => expect(FakeEventSource.last).toBeDefined())
+    return FakeEventSource.last
   }
 
   static get last() {
@@ -36,8 +48,9 @@ export class FakeEventSource {
     this.onopen?.()
   }
 
-  send(result) {
-    this.listeners.tally({ data: JSON.stringify(result) })
+  /** Every connection of the app listens to one kind of event. */
+  send(data) {
+    for (const listener of Object.values(this.listeners)) listener({ data: JSON.stringify(data) })
   }
 
   /** `isFinal` is an error answer: the browser does not try again. Otherwise it reconnects by itself. */

@@ -83,7 +83,9 @@ export default function DropdownSelect({
             CONTROL_CLASS,
             IDLE_CLASS,
             'group flex h-12 w-full short:h-11 items-center gap-3 rounded-xl border-field px-3.5 text-start not-disabled:hover:border-ink',
-            'data-[state=open]:border-sky data-[state=open]:shadow-[0_0_0_4px_rgb(2_132_199/0.14)]',
+            // The ring of the open list fades in, like the lift of every control.
+            'before:pointer-events-none before:absolute before:-inset-px before:rounded-[inherit] before:opacity-0 before:outline-4 before:outline-sky/14 before:transition-opacity before:duration-160',
+            'data-[state=open]:border-sky data-[state=open]:before:opacity-100',
             error && 'border-crimson not-disabled:hover:border-crimson',
           )}
         >
@@ -119,7 +121,7 @@ export default function DropdownSelect({
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96, y: -4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98, y: -4, transition: { duration: 0.12 } }}
+                  exit={{ opacity: 0, scale: 0.98, y: -4, transition: TRANSITIONS.readout }}
                   transition={TRANSITIONS.popover}
                   style={{ transformOrigin: 'var(--radix-popover-content-transform-origin)' }}
                   className="glass z-50 max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) overflow-y-auto rounded-2xl p-1.5 outline-none"
@@ -133,7 +135,7 @@ export default function DropdownSelect({
                       onPointerMove={() => setActiveIndex(index)}
                       onClick={() => choose(option)}
                       className={cn(
-                        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 transition-colors duration-100',
+                        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 transition-colors duration-150',
                         index === activeIndex && 'bg-sky/12',
                       )}
                     >

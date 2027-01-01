@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { motion } from 'framer-motion'
 import { STATUSES } from '../../constants/proposals.js'
 import { cn } from '../../utils/cn.js'
-import { TRANSITIONS } from '../../motion/tokens.js'
+import { PRESSED, TRANSITIONS } from '../../motion/tokens.js'
 import { CONTROL_CLASS, IDLE_CLASS, SOLID_CLASS } from '../ui/controlStyles.js'
 import Tooltip from '../ui/Tooltip.jsx'
 
@@ -61,7 +61,7 @@ export default function StatusBar({ counts, value, onChange }) {
           return (
             <motion.button
               key={countKey}
-              whileTap={{ scale: 0.985 }}
+              whileTap={PRESSED}
               transition={TRANSITIONS.tap}
               type="button"
               aria-pressed={isSelected}

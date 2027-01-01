@@ -9,9 +9,10 @@ import { TRANSITIONS } from '../../motion/tokens.js'
  * Radix handles the focus trap, Escape, outside clicks and returning focus.
  * `title` and `description` are always announced; hideHeader hides them visually when
  * the content has its own heading. `closeClassName` recolours the X for dark headers.
+ * `focusDialog` starts on the dialog itself, for content that begins with a help tip: focus would open its text.
  */
 export default function Modal({
-  open, onOpenChange, title, description, hideHeader = false, className, closeClassName, children,
+  open, onOpenChange, title, description, hideHeader = false, focusDialog = false, className, closeClassName, children,
 }) {
   // Radix can only return focus to its own Trigger, so remember what opened the modal.
   const openerRef = useRef(null)
@@ -27,14 +28,19 @@ export default function Modal({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
+                transition={TRANSITIONS.panel}
               />
             </Dialog.Overlay>
             <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
               <Dialog.Content
                 asChild
                 forceMount
-                onOpenAutoFocus={() => { openerRef.current = document.activeElement }}
+                onOpenAutoFocus={(event) => {
+                  openerRef.current = document.activeElement
+                  if (!focusDialog) return
+                  event.preventDefault()
+                  event.target.focus()
+                }}
                 onCloseAutoFocus={(event) => {
                   event.preventDefault()
                   openerRef.current?.focus()
@@ -45,9 +51,9 @@ export default function Modal({
                     'glass bg-white/85 pointer-events-auto relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl p-6 outline-none',
                     className,
                   )}
-                  initial={{ opacity: 0, scale: 0.94, y: 18 }}
+                  initial={{ opacity: 0, scale: 0.97, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.14 } }}
+                  exit={{ opacity: 0, scale: 0.98, y: 6, transition: TRANSITIONS.press }}
                   transition={TRANSITIONS.status}
                 >
                   <div className={hideHeader ? 'sr-only' : 'mb-5 pe-10'}>
@@ -60,10 +66,10 @@ export default function Modal({
                       type="button"
                       aria-label="סגירה"
                       whileHover={{ rotate: 90 }}
-                      whileTap={{ scale: 0.9 }}
+                      whileTap={{ scale: 0.94 }}
                       transition={TRANSITIONS.panel}
                       className={cn(
-                        'absolute end-4 top-4 z-10 grid size-10 place-items-center rounded-lg bg-ink/6 text-ink hover:bg-ink/12',
+                        'absolute end-4 top-4 z-10 grid size-10 place-items-center rounded-lg bg-ink/6 text-ink transition-colors duration-160 hover:bg-ink/12',
                         closeClassName,
                       )}
                     >
