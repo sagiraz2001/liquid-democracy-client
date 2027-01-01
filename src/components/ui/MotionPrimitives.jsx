@@ -31,8 +31,8 @@ export function FormTransition({ children }) {
 }
 
 /**
- * Opens and closes a whole extra field after the user asked for it. This is the only animated
- * height in the app; messages use the reserved space of FieldMessage instead.
+ * Opens and closes a whole extra part: a field the user asked for, or the verdict when a voting ends.
+ * This is the only animated height in the app; messages use the reserved space of FieldMessage instead.
  */
 export function SmoothCollapse({ open, children }) {
   return (

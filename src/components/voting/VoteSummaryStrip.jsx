@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { VOTES } from '../../constants/votes.js'
 import { TRANSITIONS } from '../../motion/tokens.js'
 import { cn } from '../../utils/cn.js'
+import { getProposalOutcome } from '../../utils/results.js'
 import AnimatedNumber from '../ui/AnimatedNumber.jsx'
 import Badge from '../ui/Badge.jsx'
 
@@ -24,6 +25,14 @@ function MiniBar({ forShare }) {
   )
 }
 
+const OUTCOME_TONES = { PASSED: 'emerald', REJECTED: 'rose', TIE: 'neutral', NO_VOTES: 'neutral' }
+
+/** The verdict. Only for a closed proposal. */
+function OutcomeBadge({ tally }) {
+  const { key, shortBadge } = getProposalOutcome(tally)
+  return <Badge tone={OUTCOME_TONES[key]}>{shortBadge}</Badge>
+}
+
 function MyVoteBadge({ status, myVote }) {
   if (myVote.choice === 'FOR') return <Badge tone="emerald">הצבעת: בעד</Badge>
   if (myVote.choice === 'AGAINST') return <Badge tone="rose">הצבעת: נגד</Badge>
@@ -38,7 +47,9 @@ export default function VoteSummaryStrip({ status, tally, myVote }) {
   const total = forTotal + againstTotal
   return (
     <div className="mt-3 flex min-h-7 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      {total === 0 && <span className="text-ink-muted">טרם נספרו קולות</span>}
+      {status === 'CLOSED' && <OutcomeBadge tally={tally} />}
+      {/* "Not yet" is true only while it is open. A closed proposal has its own badge for this. */}
+      {status === 'OPEN' && total === 0 && <span className="text-ink-muted">טרם נספרו קולות</span>}
       {total > 0 && (
         <>
           <span className="font-medium"><Count choice="FOR" value={forTotal} /> · <Count choice="AGAINST" value={againstTotal} /></span>

@@ -70,6 +70,7 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 - **Screen readers:** the slices use `aria-label`, which becomes `accessibilityLabel`. The status strip uses `role="status"`, which becomes `accessibilityLiveRegion` on Android and an announcement on iOS.
 - **Clickable vs. read-only grammar on touch:** a phone has no hover and no cursor, so shape and elevation are the only cues. Keep the same split: flat, borderless `rounded-full` badges in a plain `View`, and bordered, slightly elevated `rounded-lg` / `rounded-xl` buttons in a `Pressable`, with opacity or scale feedback while pressed and a target of at least 44px (use `hitSlop` for small icons). Quiet actions show their surface only on hover on the web, so in an app they need a visible pressed state.
 - **Scroll-to-top equivalence:** `history.scrollRestoration` and `window.scrollTo` do not exist. Call `ScrollView.scrollTo({ y: 0, animated: false })` when a screen gets focus (`useFocusEffect`) or is refreshed. React Navigation's `useScrollToTop` adds the usual scroll when the active tab is tapped again; by itself it does nothing on focus.
+- **Verdict of a closed proposal:** `getProposalOutcome` is plain JavaScript and can be reused as is. Only the strip and the badge need native components.
 
 ## 6. History
 
@@ -80,3 +81,4 @@ Status: **Decide** = needs a team decision. **Replace** = web-only, needs a nati
 | Navigation after login and logout | 2026-12-31 | Route guards: always the clean dashboard |
 | 3: voting and live results | 2026-12-31 | Voting card, live connection, results ring, motion tokens |
 | 3: visual grammar and scroll position | 2026-12-31 | Badges, buttons, quiet actions, scroll to top |
+| 3: verdict of closed proposals | 2027-01-01 | `getProposalOutcome`, the verdict strip and badge |
