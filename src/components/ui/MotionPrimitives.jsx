@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_FLUID, TRANSITIONS, getStaggerDelay } from '../../motion/tokens.js'
 import { cn } from '../../utils/cn.js'
@@ -32,7 +33,7 @@ export function FormTransition({ children }) {
 
 /**
  * Opens and closes a whole extra part: a field the user asked for, or the verdict when a voting ends.
- * This is the only animated height in the app; messages use the reserved space of FieldMessage instead.
+ * Only this and SmoothHeight animate a height; field messages use the reserved space of FieldMessage instead.
  */
 export function SmoothCollapse({ open, children }) {
   return (
@@ -53,6 +54,27 @@ export function SmoothCollapse({ open, children }) {
   )
 }
 
+/**
+ * Follows the height of its content smoothly, so what is below glides instead of jumping. Use it once around
+ * content that swaps, never one inside another. The padding leaves room for focus rings and shadows.
+ */
+export function SmoothHeight({ children }) {
+  const contentRef = useRef(null)
+  const [height, setHeight] = useState('auto')
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => setHeight(contentRef.current.offsetHeight))
+    observer.observe(contentRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <motion.div className="-m-3 overflow-hidden" initial={false} animate={{ height }} transition={TRANSITIONS.panel}>
+      <div ref={contentRef} className="p-3">{children}</div>
+    </motion.div>
+  )
+}
+
 /** One card out of several that enter one after another. `index` is its place, from 0. */
 export function StaggerItem({ index, children, className }) {
   return (
@@ -67,14 +89,17 @@ export function StaggerItem({ index, children, className }) {
   )
 }
 
+const OUT_OF_FLOW = { position: 'absolute', top: 0, left: 0, right: 0 }
+
 /**
  * Cross-fades from one state to the next when `id` changes. The two share one grid cell, so the new one
  * is in place from the start. `y` is how far the new one slides, in pixels. Without `animateFirst`, the first
- * state and every motion component inside it appear at once.
+ * state and every motion component inside it appear at once. With `freeSpace` the old state stops taking space
+ * at once, for content of different heights.
  */
-export function CrossFade({ id, y = 0, animateFirst = false, transition = TRANSITIONS.status, className, children }) {
+export function CrossFade({ id, y = 0, animateFirst = false, freeSpace = false, transition = TRANSITIONS.status, className, children }) {
   return (
-    <div className={cn('grid', className)}>
+    <div className={cn('grid', freeSpace && 'relative', className)}>
       <AnimatePresence initial={animateFirst}>
         <motion.div
           key={id}
@@ -82,7 +107,7 @@ export function CrossFade({ id, y = 0, animateFirst = false, transition = TRANSI
           initial={{ opacity: 0, y }}
           animate={{ opacity: 1, y: 0 }}
           // The old state must not be clickable while it fades away.
-          exit={{ opacity: 0, pointerEvents: 'none' }}
+          exit={{ opacity: 0, pointerEvents: 'none', ...(freeSpace && OUT_OF_FLOW) }}
           transition={transition}
         >
           {children}

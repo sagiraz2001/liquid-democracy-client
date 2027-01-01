@@ -18,11 +18,11 @@ A feature branch is **not done** until this file matches the code.
 
 | Current status | |
 | --- | --- |
-| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. 3 (direct voting): personal vote card, live results ring, vote summaries on the dashboard, motion tokens, the verdict of closed proposals. Test suite: 1355 tests in 19 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20), the navigation test plan (NAV-01 to NAV-10) and the voting test plan (VFE-01 to VFE-26) |
-| Next | Delegation. Build only what the contract marks `[IMPLEMENTED]` |
-| Routes | `/login`, `/register` (guests only); `/` dashboard with `?status=` and `?topic=` filters, `/proposals/new`, `/proposals/:id` (protected); any other path redirects to `/` |
-| UI components (`src/components/ui/`) | `Alert`, `AnimatedNumber`, `BackLink`, `Badge`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LoadingScreen`, `Modal`, `Skeleton`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`PageTransition`, `FormTransition`, `SmoothCollapse`, `StaggerItem`, `CrossFade`) |
-| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useForm()` (values, touched fields, errors, submit lock) `useLiveData()` (loading, quiet refresh, retry, `update`), `useVote()` (vote, cancel, one request at a time) and `useProposalStream()` (live connection) from `src/hooks/`; `useServerNow()` from `src/utils/serverClock.js` |
+| Completed client phases | 1B: web auth (register, login, logout, session restore), design system, field validation. 2 (proposals): dashboard, proposal page, new proposal. 3 (direct voting): personal vote card, live results ring, vote summaries on the dashboard, motion tokens, the verdict of closed proposals. 4 (delegation): navigation tabs, the delegation page, the path of my vote, direct and delegated votes in the results. Test suite: 1432 tests in 22 files; `src/test/e2e/` holds the QA journeys, the client pen-tests, the field matrix, the login test plan (FE-01 to FE-24), the proposal journeys, the proposals test plan (PFE-01 to PFE-20), the navigation test plan (NAV-01 to NAV-10) , the voting test plan (VFE-01 to VFE-26) and the delegation test plan (DFE-01 to DFE-28, in `delegation-plan` and `vote-path-plan`) and the liquid democracy journeys (E2E-LD-01 to E2E-LD-16, in `liquid-journeys`) |
+| Next | Simulation with a live event feed. Build only what the contract marks `[IMPLEMENTED]` |
+| Routes | `/login`, `/register` (guests only); `/` dashboard with `?status=` and `?topic=` filters, `/proposals/new`, `/proposals/:id`, `/delegation` (protected); any other path redirects to `/` |
+| UI components (`src/components/ui/`) | `Alert`, `AnimatedNumber`, `BackLink`, `Badge`, `BusyLabel`, `Button`, `Card`, `ChoiceChips`, `DropdownSelect`, `HelpTip`, `Input`, `LiveBadge`, `LoadingScreen`, `Modal`, `Skeleton`, `SubmitButton`, `TextArea`, `Tooltip`, `FieldMark`, `FieldMessage`, `FormError`; `MotionPrimitives` (`PageTransition`, `FormTransition`, `SmoothCollapse`, `SmoothHeight`, `StaggerItem`, `CrossFade`) |
+| Hooks | `useAuth()` from `src/context/AuthContext.jsx`; `useForm()` (values, touched fields, errors, submit lock) `useLiveData()` (loading, quiet refresh, retry, `update`), `useVote()` and `useDelegate()` (one request at a time), `useProposalStream()` and `useDelegationStream()` (live data, both on `useEventStream()`) from `src/hooks/`; `useServerNow()` from `src/utils/serverClock.js` |
 
 ## 1. Source of Truth & Sync
 
@@ -61,22 +61,23 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | --- | --- |
 | `src/main.jsx`, `src/App.jsx` | Entry point; providers, routes and page transitions |
 | `src/style.css` | Tailwind import, design tokens (`@theme`), `glass` / `glass-dark` / `flight-deck` utilities |
-| `src/api/apiClient.js` | Every server call (`authApi`, `teamApi`, `proposalsApi`) and `ApiError` |
+| `src/api/apiClient.js` | Every server call (`authApi`, `teamApi`, `proposalsApi`, `delegationsApi`) and `ApiError` |
 | `src/context/AuthContext.jsx` | Logged-in user: `user`, `isInitializing`, `initError`, `login`, `register`, `logout`, `refreshUser` |
 | `src/constants/` | Brand name and logo path; error codes with Hebrew messages; departments; proposal topics and statuses; names and colors of the votes |
 | `src/motion/tokens.js` | Every duration, easing curve and stagger delay |
-| `src/hooks/` | `useForm`, shared by every form; `useLiveData`, for data that changes with time; `useVote`; `useProposalStream` |
+| `src/hooks/` | `useForm`, shared by every form; `useLiveData`, for data that changes with time; `useVote`, `useDelegate`; `useEventStream`, the one live connection, with `useProposalStream` and `useDelegationStream` on top of it |
 | `public/airflow-logo.png` | The only logo file, used by `AirFlowEmblem` and as the favicon |
-| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation`, `proposalValidation`, `serverClock`, `dateFormat`, `results` (percentages, the verdict, and which answer is newer) |
+| `src/utils/` | `cn`, `recaptcha`, `safeRedirect`, `authValidation`, `proposalValidation`, `serverClock`, `dateFormat`, `delegation` (search, and which answer is newer), `results` (direct and delegated votes, percentages, the verdict, and which answer is newer) |
 | `src/components/ui/` | Reusable UI kit. `controlStyles.js` holds the one look of everything that can be pressed |
-| `src/components/layout/`, `routing/`, `brand/` | `AppShell`, `AuthLayout`; route guards; logo, interactive relay chart (`RelayDiagram`, `FlightCorridor`, `ChartLines`; its routes, nodes and texts live in `relayData.js`), Flight Deck panel |
+| `src/components/layout/`, `routing/`, `brand/` | `AppShell` (top bar with the two tabs; a second row on a phone), `AuthLayout`; route guards; logo, interactive relay chart (`RelayDiagram`, `FlightCorridor`, `ChartLines`; its routes, nodes and texts live in `relayData.js`), Flight Deck panel |
 | `src/components/PasswordRequirements.jsx`, `CrewPassModal.jsx`, `RecaptchaNotice.jsx` | Shared pieces of the auth screens and the top bar |
 | `src/components/proposals/` | `StatusBar` (distribution bar and status filter), `ProposalCard`, `AuthorLine` (the one way to show who published), `StatusBadge`, `Countdown`, `ProposalTimeline`, `ProposalPageSkeleton`, `PublishDialog` |
-| `src/components/voting/` | `PersonalVoteCard` (`VoteStatusStrip`, `VoteButton`), `LiveResultsCard` (`OutcomeStrip`, `ResultsDonutChart`, `ResultsTable`), and `VoteSummaryStrip` for the dashboard cards |
+| `src/components/voting/` | `PersonalVoteCard` (`MyVoteState`, `VoteStatusStrip`, `VotePathDiagram`, `VoteButton`), `LiveResultsCard` (`OutcomeStrip`, `ResultsDonutChart`, `ResultsTable`), and `VoteSummaryStrip` for the dashboard cards |
+| `src/components/delegation/` | `DelegationStatusCard`, `DelegationPowerCard` (`IncomingDelegatorsModal`), `DelegatePickerCard` (`CandidateRow`), `DelegationPageSkeleton`; `PersonLine` and `NameChain`, the one way to show a colleague and a chain of names |
 | `src/components/TeamStrip.jsx` | Team name and members at the bottom of the dashboard (course requirement) |
 | `docs/mobile-readiness.md` | What a future React Native app must handle. Documentation only |
 | `src/pages/` | One component per screen |
-| `src/test/` | Test setup, app-wide tests, the fake server in `helpers.jsx` and `fakeEventSource.js`. Other tests sit beside their file as `*.test.js(x)` |
+| `src/test/` | Test setup, app-wide tests, the fake server in `helpers.jsx`, `fakeCommunity.js` (members and delegations), `liquidServer.js` (several members, with the real rules of counting, paths and freezing) and `fakeEventSource.js`. Other tests sit beside their file as `*.test.js(x)` |
 
 ## 5. Tech Stack & Course Conventions
 
@@ -103,9 +104,10 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | Field rules and their Hebrew messages | `src/utils/authValidation.js`: may be stricter than the server, never looser |
 | Proposal rules and their Hebrew messages | `src/utils/proposalValidation.js`: same limits as the server's `ProposalService` |
 | Topics, statuses and their Hebrew names | `src/constants/proposals.js`, matching section 5 of the contract |
-| The server's time | `src/utils/serverClock.js`, set by `apiClient` and `useProposalStream` from every `serverTime` |
+| The server's time | `src/utils/serverClock.js`, set by `apiClient` and `useEventStream` from every `serverTime` |
 | Names and colors of For, Against and not counted | `src/constants/votes.js` |
 | The open proposal, its results and my vote | State of `ProposalPage` (`useLiveData`); the cards only receive props |
+| My delegate, my delegators and the list of colleagues | State of `DelegationPage` (`useDelegationStream`). Who my delegate is comes from `GET /delegations/me`, not from `isCurrentDelegate` in the list |
 | Durations and easing | `src/motion/tokens.js` |
 | Dashboard filters | The address (`?status=`, `?topic=`) |
 | Relay diagram routes, nodes and Hebrew texts | `src/components/brand/relayData.js` |
@@ -127,14 +129,23 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 
 **Voting and live results**
 - `PUT` / `DELETE /proposals/{id}/vote`, one request at a time through `useVote`. There is no optimistic update: the page shows only what the server confirmed.
-- **An older answer never replaces a newer one.** Vote answers, live events and refreshes meet in `applyResult` / `getNewestProposal`, which compare `serverTime`. My vote has its own time, because a live event says nothing about it.
+- **An older answer never replaces a newer one.** Vote answers, live events and refreshes meet in `applyResult` / `getNewestProposal`, which compare `serverTime`. My vote has its own time, because a live event can come without it. An event that is older than my vote never changes it.
 - `useProposalStream` connects only on the page of an `OPEN` proposal in a visible tab, never per dashboard card. It closes on the final result, when the tab is hidden and when the page is left. On return it loads the proposal first. Without a connection it refreshes every 10 seconds and shows `עדכון אוטומטי`, with no error message.
 - Codes `11`, `12` and `9` after a vote load the proposal again, and so do a missing answer and a server error, because the vote may have been saved. Voting errors use `VOTE_ERROR_MESSAGES`, never the texts of login or publishing.
 - A closed or scheduled proposal has no voting buttons at all. Voting buttons use `aria-disabled` while busy, so keyboard focus is not lost.
 - The chart keeps the same `<svg>` and slices for the whole life of the page, so new results move each slice from where it was. Never reset it to zero.
 - Never show the words SSE, EventSource, Snapshot or status numbers to users.
 - **The verdict** (passed, rejected, tie, no votes) comes only from `getProposalOutcome(tally)`, by `forTotal` and `againstTotal`. Show it only when the status is `CLOSED`, never while voting is open.
-- Never show sample votes or results, and no delegation controls before the server has them.
+- Never show sample votes or results.
+
+**Delegation**
+- `PUT` / `DELETE /delegations/me`, one request at a time through `useDelegate`, with no optimistic update. My own change, live events and refreshes meet in `applyState`, where the newest `serverTime` wins.
+- `useDelegationStream` connects only on `/delegation` in a visible tab. Every event also loads the candidates again, because any change can alter `wouldCreateCycle`, but never two requests at once.
+- **A colleague who would create a cycle stays clickable**, with the quieter `muted` button (flat, but text and border keep their contrast) and the pill `יוצר מעגל האצלה`: the server alone refuses, and its `cyclePath` is shown name by name.
+- Names repeat, so every list shows the email (`PersonLine`), and the button's accessible name includes it. Never shorten it to a handle. The vote path never shows an email.
+- **`VotePathDiagram` only draws `myVote.path`.** Never work out a path, a total or a reason in the client. With fewer than two steps (no delegate, or closed before Stage 4) there is no diagram. Plain HTML and SVG, with no graph library.
+- A closed proposal speaks in the past and offers no action, because its path is frozen.
+- The gender of other members is unknown: use neutral forms (`הצביע/ה`, `נעקף/ה`).
 
 **Security & XSS (mandatory)**
 - **Never** use `dangerouslySetInnerHTML` or `innerHTML`, or inject HTML or scripts from user or API data. Render it as plain JSX text, which React escapes.
@@ -164,7 +175,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 - Validate on the client for UX only. The server alone decides auth, permissions, eligibility, proposal state and vote counts.
 - Never send privileged or derived fields (the acting user's `userId`, `voteWeight`, `role`) to control server behavior, and never compute official totals in the client.
 - Countdowns are display only; the server clock decides whether a proposal is open.
-- **Privacy:** never show a delegate's For/Against direction. Voter names beside choices appear only for simulated users in simulation mode.
+- **Privacy:** the only choice of another member that may be shown is the one of the member who decides my vote, exactly as `myVote.path` sends it; the delegation page tells delegates about it. Never show or work out what others on the path chose. Voter names beside choices appear only for simulated users in simulation mode.
 
 ## 6. UX & Design System
 
@@ -197,7 +208,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 | Kind | Look | Use |
 | --- | --- | --- |
 | Read-only information | Flat `rounded-full` pill with a soft tint: no border, shadow or hover, `cursor-default`, `select-none` | `Badge`, always. Topics, statuses, department, "my vote", live state |
-| Control | `rounded-lg` / `rounded-xl`, 1px border and a small shadow, or a solid fill for the primary and the selected one. On hover the border darkens, the surface shifts and the shadow lifts; `cursor-pointer`; visible focus. All from `controlStyles.js` | `Button` (`primary`, `secondary`), `ChoiceChips`, `DropdownSelect`, filter and vote buttons |
+| Control | `rounded-lg` / `rounded-xl`, 1px border and a small shadow, or a solid fill for the primary and the selected one. On hover the border darkens, the surface shifts and the shadow lifts (a layer that fades in, because an animated shadow is painted again in every frame); `cursor-pointer`; visible focus. All from `controlStyles.js` | `Button` (`primary`, `secondary`, and `muted` for a choice with a warning), `ChoiceChips`, `DropdownSelect`, filter and vote buttons |
 | Quiet action | No border until hover, then a clear surface (`hover:bg-ink/7`; rose for logout and for cancelling something of one's own) | `Button` (`ghost`, `ghostRose`), `BackLink`, `HelpTip` |
 
 - Never put a `Badge` inside a button (the only exception is the department in the profile button of the top bar, which is a part of the profile it opens), never make a button `rounded-full`, and never give read-only information a border like that of a control. A proposal card is one large link, so the badges in it are covered by that link.
@@ -211,7 +222,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 
 **Form feedback:** a field shows its error (red border, icon and text) or green mark only after its first blur, then follows every change; submit checks all fields and focuses the first invalid one. Use `SubmitButton` in forms, so that pressing it does not blur the field and move the button.
 
-**Motion:** use `TRANSITIONS` from `src/motion/tokens.js` (`EASE_FLUID` for things that move, `EASE_MICRO` for hover and press; nothing bounces. Only the brand diagram, the loading screen and very short exits have their own values) with `PageTransition`, `SmoothCollapse`, `StaggerItem` and `CrossFade` from `MotionPrimitives.jsx`. Motion shows what changed. Animate `transform`, `opacity` and SVG strokes, not sizes or blur; the one exception is `SmoothCollapse`, only for a whole extra part (a form field, or the verdict when voting ends). Field messages use the always-reserved line of `FieldMessage`, and server errors go below the button (`FormError`), so typing and submitting never move the form. Pages only enter (a fade and 6px), because the route guards empty the old page at once. `AnimatePresence initial={false}` also turns off the first animation of everything inside it; use `CrossFade` with `animateFirst` when that matters. Skeletons have the size of the content they replace. The scrollbar's place is always kept on the app pages (`scrollbar-gutter` in `style.css`), so neither a longer page nor an open dialog moves the content sideways. A hover target must not move itself: move an inner element. With reduced motion, `App.jsx` turns off all framer-motion animations (`skipAnimations`) and `style.css` the CSS transitions; a repeating CSS animation needs its own `motion-reduce:animate-none`. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
+**Motion:** use `TRANSITIONS` from `src/motion/tokens.js` (`EASE_FLUID` for things that move, `EASE_MICRO` for hover and press; nothing bounces. Only the brand diagram, the loading screen and very short exits have their own values) with `PageTransition`, `SmoothCollapse`, `StaggerItem` and `CrossFade` from `MotionPrimitives.jsx`. Motion shows what changed. Animate `transform`, `opacity`, colors and SVG strokes, not sizes, shadows or blur. A height may move only through `SmoothCollapse` (a whole extra part, such as the verdict when voting ends), `SmoothHeight` (around content that swaps, never one inside another) and the rows of the live delegators dialog. Lists that scroll inside a card use `scroll-slim`, and the area of a filtered list keeps its height, so a search never moves the page. A busy button keeps its size: `BusyLabel` puts the spinner in the place of its text. Field messages use the always-reserved line of `FieldMessage`, and server errors go below the button (`FormError`), so typing and submitting never move the form. Pages only enter (a fade and 6px), because the route guards empty the old page at once. `AnimatePresence initial={false}` also turns off the first animation of everything inside it; use `CrossFade` with `animateFirst` when that matters. Skeletons have the size of the content they replace. The scrollbar's place is always kept on the app pages (`scrollbar-gutter` in `style.css`), so neither a longer page nor an open dialog moves the content sideways. A hover target must not move itself: move an inner element. With reduced motion, `App.jsx` turns off all framer-motion animations (`skipAnimations`) and `style.css` the CSS transitions; a repeating CSS animation needs its own `motion-reduce:animate-none`. Hover effects on the auth screens belong only to the dark panel, never to the form. Pointer tracking uses motion values, not React state. No fake cursors, spotlights or second grids: only the curved chart lines near the pointer brighten (`ChartLines`), and the matching flight paths light up. Switching between login and register uses `FormTransition`; it must not re-mount or move the dark panel. Every diagram node is labeled and works with hover and keyboard focus.
 
 - Give For, Against and Uncounted one distinct semantic color each, used identically everywhere. Always pair color with a text label.
 - Text contrast meets WCAG AA (4.5:1).
@@ -227,7 +238,7 @@ There is no lint script yet; do not claim that one ran. Copy `.env.example` to `
 2. **Live Results Board:** direct votes vs. total counted including delegations vs. uncounted, updating without a manual refresh.
 3. **Live event feed** during simulation (not built yet): readable at speed and clearly badged as simulation mode.
 
-Live results use Server-Sent Events, and the tally already has direct and total numbers (equal until delegation exists). The **event feed must be added to the contract first**; raise this before building it.
+Live results use Server-Sent Events. The **event feed must be added to the contract first**; raise this before building it.
 
 ## 7. Visual QA & Tooling
 

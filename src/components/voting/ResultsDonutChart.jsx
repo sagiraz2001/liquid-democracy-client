@@ -60,7 +60,7 @@ function Readout({ results, highlighted }) {
             <span dir="ltr" className="text-2xl leading-tight font-semibold">
               <AnimatedNumber value={results.counted} /> / <AnimatedNumber value={results.eligibleVoters} />
             </span>
-            <span className="text-sm text-ink-muted"><AnimatedNumber value={results.participation} />% הצביעו</span>
+            <span className="text-sm text-ink-muted"><AnimatedNumber value={results.participation} />% נספרו</span>
           </>
         )}
       </motion.div>

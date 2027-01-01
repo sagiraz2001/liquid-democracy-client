@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Check, LoaderCircle, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { VOTES } from '../../constants/votes.js'
-import { TRANSITIONS } from '../../motion/tokens.js'
+import { PRESSED, TRANSITIONS } from '../../motion/tokens.js'
 import { cn } from '../../utils/cn.js'
 import { CONTROL_CLASS, IDLE_CLASS } from '../ui/controlStyles.js'
 import { CrossFade } from '../ui/MotionPrimitives.jsx'
@@ -33,7 +33,7 @@ export default function VoteButton({ choice, isSelected, isPending, isLocked, on
       aria-pressed={isSelected}
       aria-disabled={isLocked || undefined}
       aria-busy={isPending || undefined}
-      whileTap={isLocked ? undefined : { scale: 0.985 }}
+      whileTap={isLocked ? undefined : PRESSED}
       transition={TRANSITIONS.tap}
       onClick={onClick}
       className={cn(
@@ -41,7 +41,7 @@ export default function VoteButton({ choice, isSelected, isPending, isLocked, on
         'flex h-14 items-center justify-center gap-2.5 rounded-xl text-lg font-semibold',
         isSelected ? selected : cn(IDLE_CLASS, idle),
         // While busy it does not answer the mouse either.
-        isLocked && 'cursor-progress not-disabled:hover:shadow-control',
+        isLocked && 'cursor-progress not-disabled:hover:after:opacity-0',
         isLocked && !isSelected && 'not-disabled:hover:border-hairline not-disabled:hover:bg-porcelain not-disabled:hover:text-ink',
       )}
     >

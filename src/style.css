@@ -9,6 +9,7 @@
   --color-porcelain: #ffffff;
   --color-hairline: #d8e0ea;
   --color-field: #64748b;
+  --color-slate-soft: #8290a5; /* The quiet border of a muted button: 3:1 on white */
   --color-cockpit: #071324;
   --color-cockpit-soft: #0d213b;
   --color-ink: #091a32;
@@ -125,6 +126,17 @@ html:not(:has([data-auth-layout])) body[data-scroll-locked] {
   }
 }
 
+/* A list that scrolls inside its card: a thin quiet scrollbar with air beside the buttons. Its place is
+   always kept, so a shorter list does not move the rows sideways. */
+@utility scroll-slim {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 0.875rem;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #b6c2d1 transparent;
+}
+
 @utility glass-dark {
   background-color: rgb(9 26 50 / 0.78);
   border: 1px solid rgb(255 255 255 / 0.14);
@@ -197,6 +209,7 @@ html:not(:has([data-auth-layout])) body[data-scroll-locked] {
   ::before,
   ::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 

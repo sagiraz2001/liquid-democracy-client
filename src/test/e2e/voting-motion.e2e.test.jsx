@@ -64,6 +64,18 @@ describe('VFE-16 motion', () => {
     expect(between.every(Number.isInteger)).toBe(true)
   })
 
+  it('E2E-LD-12 never keeps a number that was replaced before it was drawn, also with reduced motion', async () => {
+    for (const skipAnimations of [true, false]) {
+      MotionGlobalConfig.skipAnimations = skipAnimations
+      const { container, rerender, unmount } = render(<AnimatedNumber value={0} />)
+      rerender(<AnimatedNumber value={2} />) // Two live events within one frame: there and back.
+      rerender(<AnimatedNumber value={0} />)
+      await wait(500)
+      expect(container).toHaveTextContent(/^0$/)
+      unmount()
+    }
+  })
+
   it('moves a slice from its old length to the new one, never through zero', async () => {
     const { rerender } = render(<Chart votes={{ votesFor: 5 }} />)
     await waitFor(() => expect(arc()).toBeCloseTo(124.2, 0))
@@ -96,7 +108,7 @@ describe('VFE-16 motion', () => {
     expect(readFileSync('src/App.jsx', 'utf8')).toMatch(/useReducedMotion\(\)[\s\S]*skipAnimations=\{prefersReducedMotion/)
     const css = readFileSync('src/style.css', 'utf8')
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.skeleton::after \{\s*display: none/)
-    const badge = readFileSync('src/components/voting/LiveResultsCard.jsx', 'utf8')
+    const badge = readFileSync('src/components/ui/LiveBadge.jsx', 'utf8')
     expect(badge).toContain('animate-live rounded-full bg-emerald motion-reduce:animate-none')
   })
 

@@ -283,6 +283,7 @@ describe('session isolation', () => {
     const { server, setSession } = mockAccountServer(twoAccounts())
     renderApp('/login')
     await login(DANA)
+    await screen.findByText('עדיין אין הצעות') // Otherwise the request for the list could be the first to notice.
     setSession(null)
     const before = callsTo(server, '/auth/me').length
     await returnToTab()

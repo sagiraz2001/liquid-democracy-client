@@ -81,7 +81,7 @@ describe('controls', () => {
   it('make the topic list look clickable: border, surface, shadow and icons change on hover', async () => {
     await open('/')
     const trigger = await screen.findByRole('button', { name: /^נושא/ })
-    expect(trigger).toHaveClass('cursor-pointer', 'not-disabled:hover:border-ink', 'not-disabled:hover:bg-surface-hover', 'not-disabled:hover:shadow-control-hover')
+    expect(trigger).toHaveClass('cursor-pointer', 'not-disabled:hover:border-ink', 'not-disabled:hover:bg-surface-hover', 'after:shadow-control-hover', 'not-disabled:hover:after:opacity-100')
     const icons = trigger.querySelectorAll('svg')
     expect(icons).toHaveLength(2)
     icons.forEach((icon) => expect(icon).toHaveClass('group-hover:text-sky-ink'))

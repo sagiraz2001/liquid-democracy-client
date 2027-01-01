@@ -34,9 +34,13 @@ function OutcomeBadge({ tally }) {
 }
 
 function MyVoteBadge({ status, myVote }) {
-  if (myVote.choice === 'FOR') return <Badge tone="emerald">הצבעת: בעד</Badge>
-  if (myVote.choice === 'AGAINST') return <Badge tone="rose">הצבעת: נגד</Badge>
-  if (status === 'OPEN' && myVote.status === 'NOT_COUNTED') return <Badge>טרם הצבעת</Badge>
+  const { choice, notCountedReason } = myVote
+  if (choice) {
+    const source = myVote.status === 'VOTED_DELEGATED' ? 'דרך נציג' : 'הצבעת'
+    return <Badge tone={choice === 'FOR' ? 'emerald' : 'rose'}>{source}: {VOTES[choice].label}</Badge>
+  }
+  // With a delegate who has not voted, the vote is on its way: it is only not counted yet.
+  if (status === 'OPEN' && myVote.status === 'NOT_COUNTED') return <Badge>{notCountedReason === 'CHAIN_NOT_VOTED' ? 'טרם נספר' : 'טרם הצבעת'}</Badge>
   return null
 }
 

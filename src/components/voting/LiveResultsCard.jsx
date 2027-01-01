@@ -5,6 +5,7 @@ import AnimatedNumber from '../ui/AnimatedNumber.jsx'
 import Badge from '../ui/Badge.jsx'
 import Card from '../ui/Card.jsx'
 import HelpTip from '../ui/HelpTip.jsx'
+import LiveBadge from '../ui/LiveBadge.jsx'
 import { CrossFade, SmoothCollapse } from '../ui/MotionPrimitives.jsx'
 import OutcomeStrip from './OutcomeStrip.jsx'
 import ResultsDonutChart from './ResultsDonutChart.jsx'
@@ -22,13 +23,8 @@ function getBadgeName(status, isLive) {
 const BADGES = {
   none: null,
   locked: <Badge><Lock aria-hidden="true" className="size-3.5" />תוצאה נעולה</Badge>,
-  refreshing: <Badge>עדכון אוטומטי</Badge>,
-  live: (
-    <Badge tone="emerald">
-      <span aria-hidden="true" className="size-2 animate-live rounded-full bg-emerald motion-reduce:animate-none" />
-      שידור חי
-    </Badge>
-  ),
+  refreshing: <LiveBadge isLive={false} />,
+  live: <LiveBadge isLive label="שידור חי" />,
 }
 
 /** The chart and the table share one highlight, by mouse, touch or keyboard. */

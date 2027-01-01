@@ -1,17 +1,21 @@
 import {
-  CODES_WITH_SERVER_MESSAGE, ERROR_CODES, NETWORK_ERROR_MESSAGE, PROPOSAL_ERROR_MESSAGES, VOTE_ERROR_MESSAGES,
-  VOTE_NETWORK_ERROR_MESSAGE, getErrorMessage,
+  CODES_WITH_SERVER_MESSAGE, DELEGATION_ERROR_MESSAGES, DELEGATION_NETWORK_ERROR_MESSAGE, ERROR_CODES, NETWORK_ERROR_MESSAGE,
+  PROPOSAL_ERROR_MESSAGES, VOTE_ERROR_MESSAGES, VOTE_NETWORK_ERROR_MESSAGE, getErrorMessage,
 } from '../constants/errorCodes.js'
 import { syncServerClock } from '../utils/serverClock.js'
 
 const TIMEOUT_MS = 15000
 
-/** `message` is always Hebrew and safe to show. `code` is null when the server was not reached. */
+/**
+ * `message` is always Hebrew and safe to show. `code` is null when the server was not reached.
+ * `cyclePath` lists the members of the cycle that a refused delegate would have closed.
+ */
 export class ApiError extends Error {
-  constructor(code, message) {
+  constructor(code, message, cyclePath = null) {
     super(message)
     this.name = 'ApiError'
     this.code = code
+    this.cyclePath = cyclePath
   }
 }
 
@@ -63,7 +67,7 @@ async function request(method, path, body, messages = {}, networkMessage = NETWO
   }
   // The contract's `message` explains exactly what was rejected, in Hebrew.
   const serverMessage = CODES_WITH_SERVER_MESSAGE.includes(code) && data?.message
-  throw new ApiError(code, serverMessage || messages[code] || getErrorMessage(code))
+  throw new ApiError(code, serverMessage || messages[code] || getErrorMessage(code), data?.cyclePath)
 }
 
 /** A "success" without the data it promises is an error, so a page never works with missing values. */
@@ -128,4 +132,26 @@ export const proposalsApi = {
   cancelVote: (id) => requestVote('DELETE', id),
   /** For EventSource, which opens its own connection. See useProposalStream. */
   streamUrl: (id) => getUrl(`/proposals/${encodeURIComponent(id)}/stream`),
+}
+
+/** My delegate, the chain behind them, and who delegates to me, correct for `serverTime`. */
+async function requestDelegation(method, body, networkMessage) {
+  const answer = await request(method, '/delegations/me', body, DELEGATION_ERROR_MESSAGES, networkMessage)
+  const { delegate, outgoingChain, incoming, serverTime } = answer
+  requireData(Array.isArray(outgoingChain) && Array.isArray(incoming?.directDelegators))
+  return { delegate, outgoingChain, incoming, serverTime }
+}
+
+export const delegationsApi = {
+  mine: () => requestDelegation('GET'),
+  choose: (delegateId) => requestDelegation('PUT', { delegateId }, DELEGATION_NETWORK_ERROR_MESSAGE),
+  cancel: () => requestDelegation('DELETE', undefined, DELEGATION_NETWORK_ERROR_MESSAGE),
+  /** Everybody I could choose. The page filters the list itself, so typing sends no requests. */
+  candidates: async () => {
+    const { candidates, departments, serverTime } = await request('GET', '/delegations/candidates', undefined, DELEGATION_ERROR_MESSAGES)
+    requireData(Array.isArray(candidates) && Array.isArray(departments))
+    return { candidates, departments, serverTime }
+  },
+  /** For EventSource, which opens its own connection. See useDelegationStream. */
+  streamUrl: () => getUrl('/delegations/stream'),
 }
