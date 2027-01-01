@@ -5,7 +5,8 @@ import AnimatedNumber from '../ui/AnimatedNumber.jsx'
 import Badge from '../ui/Badge.jsx'
 import Card from '../ui/Card.jsx'
 import HelpTip from '../ui/HelpTip.jsx'
-import { CrossFade } from '../ui/MotionPrimitives.jsx'
+import { CrossFade, SmoothCollapse } from '../ui/MotionPrimitives.jsx'
+import OutcomeStrip from './OutcomeStrip.jsx'
 import ResultsDonutChart from './ResultsDonutChart.jsx'
 import ResultsTable from './ResultsTable.jsx'
 
@@ -31,7 +32,7 @@ const BADGES = {
 }
 
 /** The chart and the table share one highlight, by mouse, touch or keyboard. */
-function ResultsBoard({ tally }) {
+function ResultsBoard({ tally, isClosed }) {
   const [highlighted, setHighlighted] = useState(null)
   const results = getResults(tally)
 
@@ -48,6 +49,12 @@ function ResultsBoard({ tally }) {
 
   return (
     <>
+      {/* Opens smoothly when the voting ends while the page is open. The region is always there, so it is announced. */}
+      <div role="status">
+        <SmoothCollapse open={isClosed}>
+          <div className="pb-6"><OutcomeStrip tally={tally} /></div>
+        </SmoothCollapse>
+      </div>
       {/* A press anywhere else in this area clears the highlight that a tap left. */}
       <div
         onPointerDown={() => setHighlighted(null)}
@@ -79,7 +86,7 @@ export default function LiveResultsCard({ status, tally, isLive }) {
       <CrossFade id={isScheduled ? 'waiting' : 'results'} animateFirst>
         {isScheduled
           ? <p className="leading-relaxed text-ink-muted">ספירת הקולות תתחיל אוטומטית עם פתיחת ההצבעה.</p>
-          : <ResultsBoard tally={tally} />}
+          : <ResultsBoard tally={tally} isClosed={status === 'CLOSED'} />}
       </CrossFade>
     </Card>
   )

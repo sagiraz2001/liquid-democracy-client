@@ -1,22 +1,27 @@
-import { CircleCheck, CircleDashed } from 'lucide-react'
+import { VOTES } from '../../constants/votes.js'
 import { cn } from '../../utils/cn.js'
 
 const TONES = {
-  FOR: 'bg-emerald/10 text-emerald-ink',
-  AGAINST: 'bg-rose/8 text-rose',
-  NONE: 'bg-ink/5 text-ink',
+  FOR: { strip: 'bg-emerald/10 text-emerald-ink', dot: VOTES.FOR.dot },
+  AGAINST: { strip: 'bg-rose/8 text-rose', dot: VOTES.AGAINST.dot },
+  // The light grey of the chart would disappear on this grey strip, so the dot is a darker slate.
+  NONE: { strip: 'bg-ink/5 text-ink', dot: 'bg-ink-muted' },
 }
 
-/** How the member's own vote counts. Read-only, so it has no border: the vote buttons are right below it. `choice` is 'FOR', 'AGAINST' or null. */
+/**
+ * How the member's own vote counts. Read-only, so it has no border: the vote buttons are right below it.
+ * The dot has the color of the vote. Not a check mark, because a red one beside "against" is confusing.
+ * `choice` is 'FOR', 'AGAINST' or null.
+ */
 export default function VoteStatusStrip({ choice, title, className, children }) {
-  const Icon = choice ? CircleCheck : CircleDashed
+  const { strip, dot } = TONES[choice ?? 'NONE']
   return (
-    <div className={cn('flex cursor-default items-center gap-3 rounded-2xl px-4 py-3', TONES[choice ?? 'NONE'], className)}>
-      <Icon aria-hidden="true" className="size-6 shrink-0" />
-      <div>
+    <div data-vote-strip className={cn('flex cursor-default flex-col justify-center rounded-2xl px-4 py-3', strip, className)}>
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden="true" data-dot className={cn('size-2 shrink-0 rounded-full', dot)} />
         <p className="font-semibold">{title}</p>
-        {children && <p className="mt-0.5 text-sm leading-relaxed text-ink-muted">{children}</p>}
       </div>
+      {children && <p className="mt-0.5 ps-4.5 text-sm leading-relaxed text-ink-muted">{children}</p>}
     </div>
   )
 }

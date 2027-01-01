@@ -14,7 +14,7 @@ const ENTER = { initial: { opacity: 0, y: -4 }, animate: { opacity: 1, y: 0 }, e
 /** The strip of an open proposal. A later server may send a status that this page does not know. */
 function OpenStatus({ myVote: { status, choice } }) {
   // One height for all the states, so the buttons below stay in place when the text becomes shorter.
-  const height = 'min-h-23 sm:min-h-19'
+  const height = 'min-h-24 sm:min-h-19'
   if (choice) return <VoteStatusStrip choice={choice} title={`הצבעת ישירות: ${VOTES[choice].label}`} className={height} />
   if (status !== 'NOT_COUNTED') return <VoteStatusStrip choice={null} title="מצב הקול שלך אינו ידוע כרגע" className={height} />
   return (
